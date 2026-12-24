@@ -49,7 +49,7 @@ describe('tuning', () => {
     }
     expect(() => applyTuning({ 'NOPE.x': 1 })).toThrow(/no content table/);
     expect(() => applyTuning({ 'EXPANSION_ITEMS.sports_car.nope': 1 })).toThrow(/no such path/);
-    expect(() => applyTuning({ 'GOAL_MAX.x': 1 })).toThrow(/plain constant/);
+    expect(() => applyTuning({ 'GOAL_MAX.x': 1 })).toThrow(/no content table/);
   });
 });
 
