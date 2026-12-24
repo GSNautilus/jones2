@@ -21,7 +21,7 @@ sitting uncommitted on `main`:
   been applied yet.
 - **Balance lab.** The headless tool that searches for the strongest strategies
   (`C:\Users\Nautilus\Projects\Jones 2\apps\balance\LAB.md`).
-- **Online fix.** The waiting page no longer freezes when a hand-in answer is lost.
+- **Readable online errors** and `host.bat`. (The fix for the frozen waiting page was already live.)
 
 On 2026-11-03 every test passed (1,242) and the client built. None of the new work has been
 playtested by a person.
