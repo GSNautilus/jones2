@@ -1,0 +1,23 @@
+{
+  "town": "riverton",
+  "packs": ["wheels_whiskers", "life_of_leisure"],
+  "players": 5,
+  "games": 240,
+  "knobs": {
+    "goals.career": [70, 90],
+    "goals.happiness": [120, 180],
+    "goals.money": [75, 100],
+    "goals.education": [40, 60],
+    "TOWNS.riverton.travelHourMultiplier": [1.5, 2.5],
+    "START_CASH": [100, 400],
+    "WORK_SESSION_WAGE_MULTIPLIER": [6, 10],
+    "LESSONS_PER_DEGREE": [8, 12],
+    "ENROLLMENT_FEE_BASE": [25, 100],
+    "DEPENDABILITY_WEEKLY_DECAY": [2, 4],
+    "CAREER_DEPENDABILITY_MULTIPLIER": [1, 0.8],
+    "VARIETY.weeksPerStep": [1, 3],
+    "EXPANSION_ITEMS.skateboard.travelFactor": [0.65],
+    "EXPANSION_ITEMS.used_car.price": [750, 1000],
+    "EXPANSION_ITEMS.sports_car.price": [3000]
+  }
+}

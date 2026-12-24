@@ -394,6 +394,15 @@ Decision in the DESIGN.md log (2026-12-24). Games on one screen only.
 - **Tests:** bots 8, client 400 (+5); every workspace green (1,257), typecheck clean. Checked in headless Edge: one person against Vera, Penny and Gus on the ring, start to finish (Vera won in week 20), the recap and report, a reload mid-game, the new game screen at phone width.
 - **Not done:** computers in online games (the server would have to play them); a rival plays much the same way every game; no way to tell a computer from a person in the goals window. Nobody has played against them yet, so whether "easy" is easy for the family is untested.
 
+## Rules bench and strategy league (BUILT 2026-12-24)
+Guide: `apps/balance/LAB.md`. `lab.ts league` breeds strategies at five-seat tables; `lab.ts bench --file tuning/bench-rules.json` tries rule changes and scores the five-player games they make.
+- **Code** (`apps/balance/src/lab/`): `league.ts`, `bench.ts`, `styles.ts` (seven playing styles that re-learn the game under each rule set), `tables.ts` (dealing, game facts, scoring), `constants.ts` (any plain rule number can be tuned: it is compiled into the workers). `playGame` can play like a game on one screen, about twice as fast as the online merge with the same result. 11 tests in `test/bench.test.ts`.
+- **Best strategy** (league, Riverton, both packs, 800-game final): all ten finalists agree on the engineering degrees, no extra degrees, study first for 16 weeks, 4 work sessions a week, no raises, a fridge, a bicycle, cheap housing. The best won 35% (20% is even); Max (hard) won 31%, level with the finalists; Vera 9%; the easy and medium rivals won none of 1,000 seats.
+- **Rules** (28 single changes, 240 tables each): none beat the game as it is. Clearly worse: wages x10 instead of x8 (-7), slower travel (-6), the used car at $750 (-6), education goal 60 (-5).
+- **Career goal 90 instead of 50** did not lengthen the game and moved the first goal met from 42% to about 77% of the way in, in every run; its total score gain is within the noise. It is the best candidate for the "career is met by week 11" loose end.
+- **What the numbers do not fix:** working long weeks (worker 0%) and studying past the goal (scholar 1%) never win. More pay does not help the worker, because money is not what a win waits for.
+- **Limits:** the ± is still a little optimistic (dependability decay 4 scored +5 in one run, -4 in the next); the styles are bots, not people.
+
 ## Server pause (found 2026-12-24)
 Supabase paused the project between 2026-11-01 and 2026-11-04: one keep-alive ping every three days is too few. `keepalive.yml` now pings four times a day. GitHub has also turned the schedule off (60 days without a commit). To do, in order: Resume the project in the dashboard, `npx supabase db push` (five players), `npm run deploy -w @jones2/server`, push `main` (publishes the site), re-enable the keep-alive workflow and run it once.
 

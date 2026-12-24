@@ -35,7 +35,10 @@ export interface GameSpec {
   expansions: string[];
   goals: GoalTargets;
   maxWeeks: number;
-  /** Merge turns through the server's code even with one seat. */
+  /**
+   * Merge turns through the server's code (the default with two or more seats). False plays like a
+   * game on one screen: each seat moves on from the last one's state. Same rules, about half the time.
+   */
   online?: boolean;
   record?: boolean;
 }
@@ -100,6 +103,8 @@ export interface GameResult {
   wonWeek: number | null;
   weeks: number;
   seats: Record<string, SeatResult>;
+  /** Each seat's progress (0..1, the four goals averaged) at the start of every week, and at the end. */
+  track: Record<string, number[]>;
   transcript?: string[];
 }
 
@@ -150,6 +155,12 @@ function fmt(v: Record<GoalKey, number>): string {
   return `wealth ${Math.round(v.money)} happy ${Math.round(v.happiness)} edu ${Math.round(v.education)} career ${Math.round(v.career)}`;
 }
 
+/** 0..1: the four goals, each capped at met, averaged. */
+function progressOf(s: GameState, id: string): number {
+  const g = goalProgress(s, s.players[id]!);
+  return (Math.min(1, g.money) + Math.min(1, g.happiness) + Math.min(1, g.education) + Math.min(1, g.career)) / 4;
+}
+
 export function playGame(spec: GameSpec): GameResult {
   let s = createGame({
     mode: 'classic',
@@ -181,8 +192,10 @@ export function playGame(spec: GameSpec): GameResult {
   transcript?.push(`# Seed ${spec.seed}, ${spec.townId}${spec.expansions.length ? ` + ${spec.expansions.join(', ')}` : ''}, goals ${JSON.stringify(spec.goals)}`);
   for (const x of spec.seats) transcript?.push(`- ${x.name}: ${planLabel(x.plan)}`);
 
+  const track: Record<string, number[]> = Object.fromEntries(spec.seats.map((x) => [x.id, []]));
   const sample = (state: GameState) => {
     for (const x of spec.seats) {
+      track[x.id]!.push(Math.round(progressOf(state, x.id) * 1000) / 1000);
       const v = classicGoalValues(state, state.players[x.id]!);
       for (const k of GOAL_KEYS) if (seats[x.id]!.firstMet[k] === null && v[k] >= spec.goals[k]) seats[x.id]!.firstMet[k] = state.week;
     }
@@ -194,10 +207,10 @@ export function playGame(spec: GameSpec): GameResult {
     transcript?.push(`\n## Week ${s.week}`);
     const snapshot = s;
     const turns: Record<string, Action[]> = {};
-    let solo: GameState | null = null;
+    let shared = snapshot;
     for (const x of spec.seats) {
       const before = new Set(cp(snapshot.players[x.id]!).items);
-      const t = playTurn(snapshot, x.id, bots[x.id]!, seats[x.id]!);
+      const t = playTurn(online ? snapshot : shared, x.id, bots[x.id]!, seats[x.id]!);
       turns[x.id] = t.actions;
       seats[x.id]!.refused += t.refused;
       for (const id of cp(t.state.players[x.id]!).items) if (!before.has(id)) seats[x.id]!.bought.push({ item: id, week: s.week });
@@ -208,10 +221,10 @@ export function playGame(spec: GameSpec): GameResult {
         const p = t.state.players[x.id]!;
         transcript.push(`  = $${Math.round(p.cash)} cash, ${Math.round(p.minutesLeft / 60)}h unused; ${fmt(classicGoalValues(t.state, p))}`);
       }
-      if (!online) solo = t.state;
+      if (!online) shared = t.state;
     }
     if (online) s = resolveOnlineWeek(snapshot, turns).state;
-    else s = resolveWeek(solo!).state;
+    else s = resolveWeek(shared).state;
     for (const x of spec.seats) {
       const c = cp(s.players[x.id]!);
       if (c.weekStart.some((card) => card.step === 'starvation') || c.rentDebt > 0) seats[x.id]!.lapses++;
@@ -223,12 +236,11 @@ export function playGame(spec: GameSpec): GameResult {
     const p = s.players[x.id]!;
     const r = seats[x.id]!;
     r.final = classicGoalValues(s, p);
-    const g = goalProgress(s, p);
-    r.progress = Math.min(1, g.money) / 4 + Math.min(1, g.happiness) / 4 + Math.min(1, g.education) / 4 + Math.min(1, g.career) / 4;
+    r.progress = progressOf(s, x.id);
     r.degrees = cp(p).degrees.length;
     r.job = cp(p).jobId;
   }
   const wonWeek = s.winner ? s.week : null;
   transcript?.push(`\n## Result: ${s.winner ? `${spec.seats.find((x) => x.id === s.winner)?.name} won at week ${wonWeek}` : `no winner by week ${spec.maxWeeks}`}`);
-  return { seed: spec.seed, winner: s.winner, wonWeek, weeks: s.history.length, seats, transcript };
+  return { seed: spec.seed, winner: s.winner, wonWeek, weeks: s.history.length, seats, track, transcript };
 }

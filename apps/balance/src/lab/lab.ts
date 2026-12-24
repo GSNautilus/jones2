@@ -6,26 +6,35 @@
  *   npx tsx src/lab/lab.ts match   --players 4 [--plans best1,student,shopper,grinder] [--games 80]
  *   npx tsx src/lab/lab.ts watch   [--plans best1,student] [--seed 7]
  *   npx tsx src/lab/lab.ts compare --tune my-tuning.json [--plans best1,best2,student,shopper] [--seeds 40]
+ *   npx tsx src/lab/lab.ts league  [--players 5] [--generations 8] [--population 45] [--final-games 800] [--no-exploits]
+ *   npx tsx src/lab/lab.ts bench   --file tuning/bench-rules.json [--rounds 5]
+ *
+ * `league` breeds strategies at five-seat tables and saves the winners as champ1, champ2...; `bench` tries
+ * rule changes and scores the five-player games they make (its map, packs and goals come from the file).
  *
  * --set gene=value,... changes those genes on every named plan, e.g. --set vehicle=sports_car,jobHop=true.
  * Every command takes --town riverton|classic (default riverton), --packs wheels_whiskers,life_of_leisure,
  * --goals money:50,happiness:150, --weeks 100 (the cap), --tune file.json (content changes for the run).
  * Reports print here and are written to apps/balance/out/ (gitignored). `search` saves its finalists
  * to out/best-<map>.json; other commands name them best1, best2... Plan names also accept
- * `base` and the archetypes (grinder, student, shopper, engineer, careerist, varied).
+ * the rivals (penny, walt, nora, gus, vera, max), `base` and the archetypes (grinder, student, shopper, engineer, careerist, varied).
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classicDefaultGoals, type GoalTargets } from '@jones2/sim';
 import type { PlanScore, World } from './evaluate';
-import { playGame } from './game';
 import { match } from './match';
-import { ARCHETYPES, BASE_PLAN, GENE_NAMES, fitPlan, planLabel, type Plan } from '@jones2/bots';
+import { ARCHETYPES, BASE_PLAN, GENE_NAMES, RIVALS, fitPlan, planLabel, type Plan } from '@jones2/bots';
+import { bench, checkPaths, describeStylePlans, loadBench, type RuleRun } from './bench';
+import { tunedConstants } from './constants';
+import type { GameResult } from './game';
+import { league } from './league';
+import { scoreRules } from './tables';
 import { Pool } from './pool';
 import { search } from './search';
 import { sweep } from './sweep';
-import { applyTuning, describeTuning, loadTuning, type Tuning } from './tuning';
+import { applyTuning, describeTuning, loadTuning, withGoals, type Tuning } from './tuning';
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../../out');
 
@@ -39,16 +48,17 @@ const seedsFrom = (start: number, n: number) => Array.from({ length: n }, (_, i)
 const command = process.argv[2] ?? 'help';
 const townId = arg('town', 'riverton')!;
 const expansions = (arg('packs', '') ?? '').split(',').filter(Boolean);
-const goals: GoalTargets = { ...classicDefaultGoals(expansions) };
+const tuneFile = arg('tune');
+const tuning: Tuning = loadTuning(tuneFile);
+const goals: GoalTargets = withGoals(classicDefaultGoals(expansions), tuning);
 for (const part of (arg('goals', '') ?? '').split(',').filter(Boolean)) {
   const [k, v] = part.split(':');
   (goals as unknown as Record<string, number>)[k!] = Number(v);
 }
 const world: World = { townId, expansions, goals, maxWeeks: num('weeks', 100) };
-const tuneFile = arg('tune');
-const tuning: Tuning = loadTuning(tuneFile);
 const worldKey = `${townId}${expansions.length ? `+${expansions.join('+')}` : ''}`;
 const bestFile = resolve(OUT, `best-${worldKey}.json`);
+const champFile = resolve(OUT, `champ-${worldKey}.json`);
 
 function header(title: string): string {
   return [
@@ -74,22 +84,24 @@ function save(name: string, text: string): void {
   console.log(`Written: ${file}`);
 }
 
-function bestPlans(): Plan[] {
-  if (!existsSync(bestFile)) return [];
-  return (JSON.parse(readFileSync(bestFile, 'utf8')) as { plans: Plan[] }).plans;
+function savedPlans(file: string): Plan[] {
+  if (!existsSync(file)) return [];
+  return (JSON.parse(readFileSync(file, 'utf8')) as { plans: Plan[] }).plans;
 }
+const bestPlans = () => savedPlans(bestFile);
 
 function namedPlan(name: string): Plan {
   if (name === 'base') return BASE_PLAN;
   if (ARCHETYPES[name]) return ARCHETYPES[name]!;
-  const m = /^best(\d*)$/.exec(name);
+  if (RIVALS[name]) return RIVALS[name]!.plan;
+  const m = /^(best|champ)(\d*)$/.exec(name);
   if (m) {
-    const plans = bestPlans();
-    const plan = plans[Number(m[1] || 1) - 1];
-    if (!plan) throw new Error(`No ${name}: run "search" first for ${worldKey} (looked in ${bestFile})`);
+    const file = m[1] === 'best' ? bestFile : champFile;
+    const plan = savedPlans(file)[Number(m[2] || 1) - 1];
+    if (!plan) throw new Error(`No ${name}: run "${m[1] === 'best' ? 'search' : 'league'}" first for ${worldKey} (looked in ${file})`);
     return plan;
   }
-  throw new Error(`Unknown plan ${name}: use base, best1.., or ${Object.keys(ARCHETYPES).join(', ')}`);
+  throw new Error(`Unknown plan ${name}: use base, best1.., champ1.., ${Object.keys(RIVALS).join(', ')}, or ${Object.keys(ARCHETYPES).join(', ')}`);
 }
 
 /** --set gene=value,gene=value: changes applied to every named plan (fun takes a+b+c or none). */
@@ -129,26 +141,104 @@ function boughtNote(s: PlanScore): string {
   return items.map(([id, b]) => `${id} wk ${Math.round(b.meanWeek)} (${b.games}/${s.games})`).join(', ');
 }
 
+/** Child processes to use: all cores but two unless --workers says otherwise. */
+const workers = arg('workers') ? num('workers', 0) : undefined;
+const pct1 = (x: number) => `${Math.round(x * 100)}%`;
+const signed = (x: number) => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
+
+async function runLeague(pool: Pool, t0: number): Promise<void> {
+  const players = num('players', 5);
+  const r = await league(pool, world, {
+    players,
+    random: num('random', 300),
+    population: num('population', 45),
+    generations: num('generations', 8),
+    seatsPerPlan: num('seats', 24),
+    finalists: num('finalists', 10),
+    finalGames: num('final-games', 800),
+    rngSeed: num('rng', 1),
+    noExploits: process.argv.includes('--no-exploits'),
+    onProgress: (m) => console.log(`  ${m} (${Math.round((Date.now() - t0) / 1000)}s)`),
+  });
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(champFile, JSON.stringify({ world, tuning, plans: r.champions }, null, 2));
+  const weeks = scoreRules(r.facts, 1).weeks;
+  const chance = 1 / players;
+  save(
+    `league-${worldKey}-${players}p.md`,
+    header(`Strategy league, ${players} players`) +
+      `${r.games} games in ${Math.round((Date.now() - t0) / 1000)}s. The final: ${num('final-games', 800)} games on fresh seeds, ${weeks.toFixed(1)} weeks on average. An even player wins ${pct1(chance)}. Self-check over the final: ${r.facts.reduce((a, f) => a + f.refused, 0)} refused moves, ${r.facts.reduce((a, f) => a + f.lapses, 0)} weeks started hungry or owing rent.\n\n` +
+      table(r.rows.map((x) => ({ player: x.name, games: x.seats, wins: x.wins, 'won %': Math.round(x.share * 100), '± %': Math.round(100 * Math.sqrt((x.share * (1 - x.share)) / x.seats)) }))) +
+      '\n## The champions\n\n' +
+      r.champions.map((p, i) => `- **champ${i + 1}**: ${planLabel(p)}`).join('\n') +
+      '\n\n## What the finalists agree on\n\n' +
+      table(r.consensus.map((c) => ({ choice: c.gene, 'most common': c.value, finalists: `${c.count}/${c.of}` }))),
+  );
+}
+
+async function runBench(): Promise<void> {
+  const file = arg('file', 'tuning/bench-rules.json')!;
+  const input = loadBench(resolve(file));
+  checkPaths(input);
+  const t0 = Date.now();
+  const r = await bench(input, { rounds: num('rounds', 5), workers, onProgress: (m) => console.log(`  ${m} (${Math.round((Date.now() - t0) / 1000)}s)`) });
+  const key = basename(file).replace(/\.json$/, '');
+  const row = (x: RuleRun) => ({
+    score: x.score.total,
+    change: x.name === r.baseline.name ? '-' : x.inert ? 'no effect' : `${signed(x.diff)} ± ${x.se.toFixed(1)}`,
+    'styles that win': `${x.score.liveStyles.toFixed(1)} of ${Object.keys(x.shares).length}`,
+    'halfway leader loses': pct1(x.score.upsets),
+    'lead changes': x.score.leadChanges,
+    'runner-up short by': pct1(x.score.gap),
+    'losers short by': pct1(x.score.behind),
+    weeks: x.score.weeks,
+    'first goal met at': pct1(x.score.firstGoal),
+    'top style': (([n, s]) => `${n} ${pct1(s.share)}`)(Object.entries(x.shares).sort((a, b) => b[1].share - a[1].share)[0]!),
+    ...(x.score.noWinner ? { 'no winner': x.score.noWinner } : {}),
+  });
+  const all = [r.baseline, ...r.singles, ...r.steps.map((s) => s.run), ...(r.check ? [r.check.before, r.check.after] : [])];
+  const self = all.reduce((a, x) => ({ refused: a.refused + x.facts.reduce((n, f) => n + f.refused, 0), lapses: a.lapses + x.facts.reduce((n, f) => n + f.lapses, 0) }), { refused: 0, lapses: 0 });
+  mkdirSync(OUT, { recursive: true });
+  const bestTune = resolve(OUT, `${key}-best.json`);
+  if (r.check?.holds) writeFileSync(bestTune, JSON.stringify(r.best, null, 2));
+  const w = r.file.weights;
+  save(
+    `${key}.md`,
+    `# Rules bench: ${key}\n\nMap ${r.file.town}; packs ${r.file.packs.join(', ') || 'none'}; ${r.file.players} players; ${r.file.games} tables per rule set; target ${r.file.targetWeeks} weeks. ${Math.round((Date.now() - t0) / 1000)}s. Self-check over every table: ${self.refused} refused moves, ${self.lapses} weeks started hungry or owing rent.\n\n` +
+      `Score (0-100) = variety ×${w.variety}, comebacks ×${w.comeback}, close finishes ×${w.close}, length ×${w.length}, goal balance ×${w.goals}. ± is one standard error, counting the luck of the games and of how the styles re-learn (runs of the unchanged rules vary by ${r.noise.toFixed(1)}); a change under twice its ± is noise.\n\n` +
+      (r.check
+        ? `## ${r.check.holds ? 'The best rules found' : 'No better rules found'}\n\n${r.check.holds ? '' : 'These looked better, but the gain did not hold up on fresh seeds. Treat them as no improvement:\n\n'}${Object.entries(r.best).map(([k, v]) => `- \`${k}\` = ${JSON.stringify(v)}`).join('\n')}\n\nChecked on fresh seeds, twice the tables, styles tuned afresh:\n\n${table([{ rules: 'as it is', ...row(r.check.before) }, { rules: 'best found', ...row(r.check.after) }])}${r.check.holds ? `\nSaved for --tune: ${bestTune}\n` : ''}\n`
+        : '## No better rules found\n\nNo change beat the game as it is by more than twice its error.\n\n') +
+      `## Each change alone\n\n${table([r.baseline, ...r.singles].map((x) => ({ rules: x.name, ...row(x) })))}\n` +
+      (r.steps.length ? `## Stacking them\n\n${table(r.steps.map((s) => ({ added: s.added, kept: s.accepted ? 'yes' : 'no', score: s.run.score.total, weeks: s.run.score.weeks })))}\n` : '') +
+      `## How each style plays, as it is\n\n${describeStylePlans(r.check?.before ?? r.baseline)}\n` +
+      (r.check ? `\n## How each style plays, best rules\n\n${describeStylePlans(r.check.after)}\n` : ''),
+  );
+  if (r.retries) console.log(`(${r.retries} job(s) re-run after a crashed process)`);
+}
+
 async function main(): Promise<void> {
   if (command === 'help' || command === '--help') {
     console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0]);
     return;
   }
   // Check the tuning here first, so a bad path fails with its message before any games start.
-  // (The games themselves run in pool processes, each applying it again; watch plays here.)
+  // (The games themselves run in pool processes, with the rules' constants compiled in.)
+  tunedConstants(tuning);
   applyTuning(tuning);
-  if (command === 'watch') {
-    const seats = lineup('best1').map((x, i) => ({ id: `s${i}`, name: x.name, plan: x.plan }));
-    const seed = num('seed', 1);
-    const r = playGame({ seats, seed, ...world, online: true, record: true });
-    save(`watch-${worldKey}-${seats.map((x) => x.name).join('-')}-seed${seed}.md`, r.transcript!.join('\n'));
-    return;
-  }
+  if (command === 'bench') return runBench();
 
-  const pool = await Pool.create(tuning);
+  const pool = await Pool.create(tuning, workers);
   const t0 = Date.now();
   try {
-    if (command === 'search') {
+    if (command === 'watch') {
+    const seats = lineup('best1').map((x, i) => ({ id: `s${i}`, name: x.name, plan: x.plan }));
+    const seed = num('seed', 1);
+    const r = await pool.run<GameResult>({ kind: 'game', spec: { seats, seed, ...world, online: true, record: true } });
+    save(`watch-${worldKey}-${seats.map((x) => x.name).join('-')}-seed${seed}.md`, r.transcript!.join('\n'));
+    } else if (command === 'league') {
+      await runLeague(pool, t0);
+    } else if (command === 'search') {
       const result = await search(pool, world, {
         randomPlans: num('random', 400),
         generations: num('generations', 8),
@@ -262,7 +352,7 @@ async function main(): Promise<void> {
       } finally {
         await base.close();
       }
-    } else throw new Error(`Unknown command ${command}: search, sweep, match, watch, compare, profile`);
+    } else throw new Error(`Unknown command ${command}: search, sweep, match, watch, compare, profile, league, bench`);
   } finally {
     if (pool.retries) console.log(`(${pool.retries} job(s) re-run after a crashed process)`);
     await pool.close();

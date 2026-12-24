@@ -13,18 +13,33 @@ import { fork, type ChildProcess } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSync } from 'esbuild';
+import { rmSync } from 'node:fs';
+import { build } from 'esbuild';
 import type { GameResult, GameSpec } from './game';
 import type { PlanScore, World } from './evaluate';
 import type { Plan } from '@jones2/bots';
+import { constantsPlugin, tunedConstants } from './constants';
 import type { Tuning } from './tuning';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-/** The worker, bundled once per run into plain JavaScript under out/, so children start fast. */
-function bundleWorker(): string {
-  const outfile = resolve(HERE, '../../out/.lab-worker.mjs');
-  buildSync({ entryPoints: [resolve(HERE, 'worker.ts')], bundle: true, platform: 'node', format: 'esm', outfile, logLevel: 'error' });
+let bundles = 0;
+
+/**
+ * The worker, bundled into plain JavaScript under out/ so children start fast, with the tuning's
+ * rule constants compiled in. One file per pool: pools with different rules can be open at once.
+ */
+async function bundleWorker(tuning: Tuning): Promise<string> {
+  const outfile = resolve(HERE, `../../out/.lab-worker-${process.pid}-${bundles++}.mjs`);
+  await build({
+    entryPoints: [resolve(HERE, 'worker.ts')],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile,
+    logLevel: 'error',
+    plugins: [constantsPlugin(tunedConstants(tuning))],
+  });
   return outfile;
 }
 
@@ -58,7 +73,7 @@ export class Pool {
   ) {}
 
   static async create(tuning: Tuning, size = Math.max(1, availableParallelism() - 2)): Promise<Pool> {
-    const pool = new Pool(tuning, bundleWorker());
+    const pool = new Pool(tuning, await bundleWorker(tuning));
     await Promise.all(Array.from({ length: size }, () => pool.spawn()));
     return pool;
   }
@@ -127,5 +142,6 @@ export class Pool {
   async close(): Promise<void> {
     this.closing = true;
     for (const c of this.children) c.kill();
+    rmSync(this.file, { force: true });
   }
 }
