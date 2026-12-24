@@ -60,14 +60,14 @@ export const TOKEN_HOVER = 3;
 const HALO = 3;
 export const CLOSED_LIFT = 22;
 /**
- * Seats stand side by side so four players at one node all show: a plain
+ * Seats stand side by side so five players at one node all show: a plain
  * token is 14px plus a 3px halo each side, so 20px apart they just clear.
  */
 export const TOKEN_SPREAD = 20;
 
-/** Horizontal offset, in native pixels, of seat `n`'s token from the node. */
+/** Horizontal offset, in native pixels, of seat `n`'s token from the node (seat 3 in the middle). */
 export function tokenOffset(n: number): number {
-  return Math.round((n - 2.5) * TOKEN_SPREAD);
+  return Math.round((n - 3) * TOKEN_SPREAD);
 }
 
 export interface FigureState {

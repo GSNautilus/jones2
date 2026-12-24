@@ -103,7 +103,7 @@ export function HostPanel({ focus }: { focus: string | null }) {
     <div className="hud-modal">
       <Frame title="Host — your online games" className="hud-modal-card hud-modal-wide host-panel">
         {problem ? (
-          <p className="hud-tagline">{problem} (Is this device a host device? Open your host link on it.)</p>
+          <p className="hud-tagline">{problem}</p>
         ) : !games ? (
           <p className="hud-tagline">Loading…</p>
         ) : games.length === 0 ? (

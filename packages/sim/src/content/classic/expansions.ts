@@ -26,7 +26,20 @@ export const EXPANSIONS: Record<ExpansionId, Expansion> = {
     towns: ['riverton'],
     locations: ['auto', 'pet_store'],
   },
+  life_of_leisure: {
+    id: 'life_of_leisure',
+    name: 'Life of Leisure',
+    blurb:
+      'A cinema, a stadium, a theme park, a park and a lookout. Fun wears out with use and comes back while you leave it alone, so vary it. Happiness counts double; the goal defaults to 150.',
+    towns: ['riverton'],
+    locations: ['cinema', 'stadium', 'theme_park', 'park', 'lookout'],
+  },
 };
+
+/** Life of Leisure's variety rule (content/classic/leisure.ts) is on whenever the pack is. */
+export function hasVariety(expansions: readonly string[] | undefined): boolean {
+  return !!expansions?.includes('life_of_leisure');
+}
 
 export const EXPANSION_LIST: Expansion[] = Object.values(EXPANSIONS);
 
@@ -53,6 +66,66 @@ export const EXPANSION_LOCATIONS: Record<ExpansionLocationId, ClassicLocation & 
       'Welcome! Our dragons are fire-rated and mostly house-trained.',
       'Welcome to the Pet Store, where every purchase is a lifelong commitment to vacuuming.',
       'Hello! The owl has been expecting you. The owl is always expecting you.',
+    ],
+  },
+  cinema: {
+    id: 'cinema',
+    name: 'Cinema',
+    expansion: 'life_of_leisure',
+    openingHours: 'Open every week.',
+    greetings: [
+      'Welcome to the Cinema. Please silence your pager.',
+      "Two hours of someone else's problems. Best deal in town.",
+      'Welcome! The popcorn is fresh. Mostly.',
+      "Tonight's feature: a man, a car, and an explosion. Same as last week.",
+    ],
+  },
+  stadium: {
+    id: 'stadium',
+    name: 'Stadium',
+    expansion: 'life_of_leisure',
+    openingHours: 'Open every week.',
+    greetings: [
+      'Welcome to the Stadium! The home team is due a win. Any year now.',
+      'Peanuts! Programs! Mild disappointment!',
+      'Welcome! Box seats come with a roof and a better class of hot dog.',
+      'The bleachers: where the sun is free and so is the shouting.',
+    ],
+  },
+  theme_park: {
+    id: 'theme_park',
+    name: 'Theme Park',
+    expansion: 'life_of_leisure',
+    openingHours: 'Open every week.',
+    greetings: [
+      'Welcome to the Theme Park! Please keep your arms inside your budget.',
+      'You must be this tall to ride. And this rich to skip the queue.',
+      'Welcome! The rollercoaster has been inspected. By someone.',
+      'Scream all you like. Everyone else is.',
+    ],
+  },
+  park: {
+    id: 'park',
+    name: 'Park',
+    expansion: 'life_of_leisure',
+    openingHours: 'Open every week.',
+    greetings: [
+      'Fresh air, free of charge. The ducks are extra.',
+      'Welcome to the Park. Please do not feed the joggers.',
+      'The grass is greener here. We checked.',
+      'A bench, a tree, and nobody asking you to work. Bliss.',
+    ],
+  },
+  lookout: {
+    id: 'lookout',
+    name: 'Lookout',
+    expansion: 'life_of_leisure',
+    openingHours: 'Open every week.',
+    greetings: [
+      'You made it! The whole town, all at once. Worth the walk.',
+      'From up here even the Factory looks pretty.',
+      'Take your time. The view is not going anywhere.',
+      'Breathe in. Nobody can sell you anything up here.',
     ],
   },
 };

@@ -347,6 +347,12 @@ export interface ActionOption {
    * `applyAction`, just left off the menu.
    */
   hidden?: boolean;
+  /**
+   * Classic with Life of Leisure: how much of its happiness this row would pay now (smile = full,
+   * meh = half, frown = nothing: worn out, or its kind already used this turn). Absent on rows
+   * whose happiness does not wear, and in games without the pack.
+   */
+  face?: 'smile' | 'meh' | 'frown';
 }
 
 // ---------------------------------------------------------------------------

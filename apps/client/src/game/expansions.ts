@@ -2,7 +2,7 @@
  * The new game screen's expansion picker, as pure functions. An expansion opens some of the Jones 2
  * map's closed buildings (sim: content/classic/expansions.ts); the Classic ring has none to open.
  */
-import { classic } from '@jones2/sim';
+import { classic, classicDefaultGoals, classicHappinessGoalMax, type GoalTargets } from '@jones2/sim';
 
 /** The expansions a map can host, in the sim's order. */
 export function expansionChoices(townId: string): classic.Expansion[] {
@@ -32,4 +32,15 @@ export function expansionSummary(townId: string, chosen: readonly string[]): str
   const ids = configExpansions(townId, chosen) ?? [];
   if (!ids.length) return 'None';
   return ids.map((id) => classic.EXPANSIONS[id as classic.ExpansionId].name).join(', ');
+}
+
+/**
+ * Life of Leisure doubles happiness, so its default goal is 150 and the dial goes to 200. When the
+ * map's packs change, a happiness goal still at the old default follows to the new one; a goal the
+ * player typed is kept (cut to the new maximum).
+ */
+export function retargetGoals(goals: GoalTargets, from: readonly string[] | undefined, to: readonly string[] | undefined): GoalTargets {
+  const before = classicDefaultGoals(from).happiness;
+  const happiness = goals.happiness === before ? classicDefaultGoals(to).happiness : goals.happiness;
+  return { ...goals, happiness: Math.min(classicHappinessGoalMax(to), happiness) };
 }

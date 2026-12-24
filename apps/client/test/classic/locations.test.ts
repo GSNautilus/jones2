@@ -95,6 +95,6 @@ describe('greetings', () => {
 describe('names', () => {
   it('uses the classic table where there is one', () => {
     expect(locationName('monolith')).toBe('Monolith Burgers');
-    expect(locationName('stadium')).toBe('STADIUM');
+    expect(locationName('gym')).toBe('GYM');
   });
 });

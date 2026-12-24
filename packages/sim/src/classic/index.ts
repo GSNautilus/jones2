@@ -18,6 +18,7 @@ export { resolveWeek as classicResolveWeek } from './week';
 export { goalProgress as classicGoalProgress, goalValues as classicGoalValues, goalExcess } from './goals';
 export { startWeek as classicStartWeek } from './turnStart';
 export { initEconomy as classicInitEconomy } from './economy';
+export { actionKind, actionFace, kindFace, placeFaces } from './variety';
 export {
   cp,
   cg,

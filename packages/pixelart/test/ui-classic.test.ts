@@ -107,9 +107,9 @@ describe('classic window furniture', () => {
 describe('player tokens', () => {
   const entries = Object.entries(TOKENS);
 
-  it('has one token per seat, numbered 1 to 4', () => {
-    expect(entries).toHaveLength(4);
-    expect(Object.keys(TOKENS)).toEqual(['token_1', 'token_2', 'token_3', 'token_4']);
+  it('has one token per seat, numbered 1 to 5', () => {
+    expect(entries).toHaveLength(5);
+    expect(Object.keys(TOKENS)).toEqual(['token_1', 'token_2', 'token_3', 'token_4', 'token_5']);
   });
 
   it('draws them all at one small size', () => {
@@ -123,7 +123,7 @@ describe('player tokens', () => {
   });
 
   it('rings each token in a different colour', () => {
-    expect(new Set(TOKEN_COLORS).size).toBe(4);
+    expect(new Set(TOKEN_COLORS).size).toBe(5);
     entries.forEach(([name, s], i) => {
       expect(usesIndex(s, TOKEN_COLORS[i]), `${name} is missing its ring colour`).toBe(true);
       for (let j = 0; j < 4; j++) {
@@ -143,7 +143,7 @@ describe('player tokens', () => {
       expect(s.pixels[mid * s.width + s.width - 1], name).toBe(C.ink);
     }
     // each numeral is drawn differently
-    expect(new Set(entries.map(([, s]) => Array.from(s.pixels).join(','))).size).toBe(4);
+    expect(new Set(entries.map(([, s]) => Array.from(s.pixels).join(','))).size).toBe(5);
   });
 });
 

@@ -1,6 +1,6 @@
 /**
- * Numbered player tokens. Seats 1..4 map to `UI.token_1..token_4` and to the
- * four ring colours the art package picked (`TOKEN_COLORS`, palette indices).
+ * Numbered player tokens. Seats 1..5 map to `UI.token_1..token_5` and to the
+ * five ring colours the art package picked (`TOKEN_COLORS`, palette indices).
  *
  * Tokens reach the map through the figure MARKER convention documented in
  * `src/map/figures.ts`, so `api.ts` (THE CONTRACT) is untouched.
@@ -11,9 +11,9 @@ import { CLOSED_LABEL, tokenLabel } from '../map/figures';
 export { CLOSED_LABEL, tokenLabel };
 
 /** Seats the classic ruleset supports. */
-export const MAX_PLAYERS = 4;
+export const MAX_PLAYERS = 5;
 
-/** 1-based token number for a seat index, wrapped so a 5th seat reuses token 1. */
+/** 1-based token number for a seat index, wrapped so a 6th seat reuses token 1. */
 export function tokenNumber(seat: number): number {
   return (((seat % MAX_PLAYERS) + MAX_PLAYERS) % MAX_PLAYERS) + 1;
 }

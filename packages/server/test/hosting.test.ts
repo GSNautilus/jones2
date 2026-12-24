@@ -115,7 +115,8 @@ describe('creating a game from the site', () => {
   it('refuses the other ruleset, too many players, and a state that is not this game', async () => {
     const other = setup();
     await refused(create(laptop, 'x', { config: { ...other.config, ruleset: 'jones2' }, state: other.state }), /classic rules/);
-    await refused(create(laptop, 'x', setup(['a', 'b', 'c', 'd', 'e'])), /one to four/);
+    await refused(create(laptop, 'x', setup(['a', 'b', 'c', 'd', 'e', 'f'])), /one to five/);
+    expect(await create(laptop, 'Five', setup(['a', 'b', 'c', 'd', 'e']))).toHaveLength(5);
     const mismatch = setup();
     await refused(create(laptop, 'x', { config: { ...mismatch.config, seed: 999 }, state: mismatch.state }), /does not match/);
   });

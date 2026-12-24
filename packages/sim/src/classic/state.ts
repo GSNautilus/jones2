@@ -48,6 +48,8 @@ export interface ClassicWeekFlags {
   readNewspaper: boolean;
   /** Jobs that answered "No openings" this week; they stay shut until next week. */
   turnedDown: string[];
+  /** Life of Leisure: the happiness kinds used this week (each pays once a turn). Absent without the pack. */
+  enjoyed?: string[];
   /**
    * This player's random stream for the week, started from the week-start state (see
    * `playerRoll`). Absent until the first roll. Kept per player so one player's dice never
@@ -90,6 +92,13 @@ export interface ClassicPlayerState {
   boughtWeek?: Record<string, number>;
   /** This week's Z-Mart shelf (6 of its rows, rolled at week start). Absent in older saves: everything is on sale. */
   zmartStock?: string[];
+  /**
+   * Life of Leisure: freshness steps each happiness kind has worn (0 or absent = fresh, 2 = spent).
+   * Present only in a game with the pack, where it also doubles every happiness number.
+   */
+  variety?: Record<string, number>;
+  /** Life of Leisure: whole weeks each worn kind has been left alone since its last use. */
+  varietyRest?: Record<string, number>;
   /** Weeks in a row the player has started with no clothes at all (a Donation comes at 2). */
   nakedWeeks?: number;
 

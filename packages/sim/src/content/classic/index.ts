@@ -17,3 +17,4 @@ export * from './goals';
 export * from './weekend';
 export * from './economy';
 export * from './expansions';
+export * from './leisure';

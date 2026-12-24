@@ -16,7 +16,8 @@ describe('parsePlayers', () => {
   it('refuses none, too many, and the same name twice', () => {
     expect(parsePlayers(undefined)).toMatch(/Name the players/);
     expect(parsePlayers(' , ')).toMatch(/at least one/);
-    expect(parsePlayers('a,b,c,d,e')).toMatch(/At most 4/);
+    expect(parsePlayers('a,b,c,d,e')).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(parsePlayers('a,b,c,d,e,f')).toMatch(/At most 5/);
     expect(parsePlayers('Ann,ann')).toMatch(/same name/);
   });
 });

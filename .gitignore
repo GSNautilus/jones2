@@ -11,3 +11,6 @@ apps/balance/out/
 tools/sci/soundfont/
 assets/sierra/
 Jones3x/
+
+# The host link (npm run host-link writes it; host.bat opens it). Private: never commit.
+host-link.txt

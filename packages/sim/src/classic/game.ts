@@ -1,5 +1,5 @@
 /** Building a classic game: the classic player and the week-1 start-of-week sequence. */
-import { DEPENDABILITY_START, EXPERIENCE_START, CLASSIC_HOUSING, RELAXATION, STARTING_CASUAL_WEEKS, STARTING_HOUSING, expansionProblem } from '../content/classic';
+import { DEPENDABILITY_START, EXPERIENCE_START, CLASSIC_HOUSING, RELAXATION, STARTING_CASUAL_WEEKS, STARTING_HOUSING, expansionProblem, hasVariety } from '../content/classic';
 import { getGraph } from '../helpers';
 import { seedRng } from '../rng';
 import type { GameConfig, GameState, PlayerState } from '../types';
@@ -88,7 +88,11 @@ export function createClassicGame(config: GameConfig): GameState {
   const graph = getGraph(config.townId);
   const start = graph.town.startNode;
   const players: Record<string, PlayerState> = {};
-  for (const ps of config.players) players[ps.id] = newPlayer(ps.id, ps.name, start);
+  for (const ps of config.players) {
+    players[ps.id] = newPlayer(ps.id, ps.name, start);
+    // Life of Leisure: every kind starts fresh; the field's presence turns the variety rule on.
+    if (hasVariety(config.expansions)) players[ps.id]!.classic!.variety = {};
+  }
   const state: GameState = {
     config: { ...config, ruleset: 'classic' },
     week: 1,

@@ -78,15 +78,24 @@ npm run host-link -w @jones2/host
 $env:SUPABASE_SECRET_KEY=$null
 ```
 
-It prints your host link (`…/jones2/#/hostkey/…`). Open it on every device you want to host from
-and keep it private: whoever holds it can create games and see every player link. Running the
-command again makes a new host link and signs every host device out.
+It prints your host link (`…/jones2/#/hostkey/…`) and saves it to `host-link.txt` in the project
+folder (git-ignored, never committed). **From then on, double-click `host.bat`**: it opens the saved
+link, which signs the browser in as the host and opens the host panel. The link never expires and
+works any number of times, in any browser, so a browser that forgot you (it clears its data on
+close, a private window, a new device) is fixed by opening it again. To host from a phone, send
+yourself the link from `host-link.txt`. Keep it private: whoever holds it can create games and see
+every player link. Run the command again only to replace a link that leaked; that signs every
+host device out until they open the new one.
 
 On a host device, the new game screen has a **Where** choice. **Online** creates the game and
 opens the **host panel** (`…/jones2/#/host`), which lists every online game and, per player:
 **Send link** (the phone's share sheet, or copy on a computer), **Play as** (join that seat on
 this device), **New link** (for a link that reached the wrong person), and whether this week is
 handed in. It can also delete a game.
+
+`host.bat` opens the published site, not the local dev server (`play.bat`): player links are
+built from the page's address, so links made on `localhost` would not open on anyone else's
+device.
 
 ## 5b. The same from the console
 

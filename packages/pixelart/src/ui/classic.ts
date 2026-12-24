@@ -145,8 +145,8 @@ function titlePlate(): Sprite {
 
 export const TOKEN_SIZE = 14;
 
-/** The four player colours the map tokens are ringed in. */
-export const TOKEN_COLORS: number[] = [PLAYER_SHIRTS[0], PLAYER_SHIRTS[1], PLAYER_SHIRTS[2], PLAYER_SHIRTS[3]];
+/** The five player colours the map tokens are ringed in. */
+export const TOKEN_COLORS: number[] = [PLAYER_SHIRTS[0], PLAYER_SHIRTS[1], PLAYER_SHIRTS[2], PLAYER_SHIRTS[3], PLAYER_SHIRTS[4]];
 
 function token(n: number, ring: number): Sprite {
   const s = createSprite(TOKEN_SIZE, TOKEN_SIZE, TOKEN_SIZE >> 1, TOKEN_SIZE >> 1, TOKEN_SIZE, TOKEN_SIZE);

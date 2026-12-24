@@ -1,13 +1,13 @@
 /** New game form, in the same bevelled frame style as the HUD. */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { audio } from '../audio';
 import { useState } from 'react';
-import { CLASSIC_DEFAULT_GOALS, DEFAULT_GOALS, type GameConfig, type GoalTargets, type Ruleset } from '@jones2/sim';
+import { CLASSIC_DEFAULT_GOALS, DEFAULT_GOALS, classicHappinessGoalMax, type GameConfig, type GoalTargets, type Ruleset } from '@jones2/sim';
 import { Frame, FrameButton } from '../hud/Frame';
 import { MAX_PLAYERS, tokenColor, tokenNumber } from '../classic/tokens';
 import type { GameStore } from './store';
 import { ExpansionsWindow } from './ExpansionsWindow';
-import { configExpansions, expansionChoices, expansionSummary } from './expansions';
+import { configExpansions, expansionChoices, expansionSummary, retargetGoals } from './expansions';
 
 const GOAL_KEYS = ['money', 'happiness', 'education', 'career'] as const;
 
@@ -49,7 +49,7 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
   const [expansions, setExpansions] = useState<string[]>([]);
   const [picking, setPicking] = useState(false);
   const canExpand = expansionChoices(townId).length > 0;
-  const [names, setNames] = useState(['Ann', 'Bob', '', '']);
+  const [names, setNames] = useState(() => Array.from({ length: MAX_PLAYERS }, (_, i) => ['Ann', 'Bob'][i] ?? ''));
   const [mode, setMode] = useState<'classic' | 'fixed'>('classic');
   const [weeks, setWeeks] = useState(30);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6));
@@ -60,8 +60,21 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
   const goals = isClassic ? classicGoals : jones2Goals;
   const setGoals = isClassic ? setClassicGoals : setJones2Goals;
 
-  const clampGoal = (v: number) =>
-    isClassic ? Math.max(CLASSIC_GOAL_MIN, Math.min(CLASSIC_GOAL_MAX, Math.round(v))) : Math.max(1, Math.round(v));
+  // The packs that will actually be in the game; Life of Leisure moves the happiness goal (150, up to 200).
+  const effective = configExpansions(townId, expansions);
+  const effectiveKey = (effective ?? []).join(',');
+  const lastPacks = useRef(effective);
+  useEffect(() => {
+    // Read the previous packs now: the updater runs later, after the ref has moved on.
+    const from = lastPacks.current;
+    setClassicGoals((g) => retargetGoals(g, from, effective));
+    lastPacks.current = effective;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [effectiveKey]);
+  const goalMax = (k: (typeof GOAL_KEYS)[number]) => (k === 'happiness' ? classicHappinessGoalMax(effective) : CLASSIC_GOAL_MAX);
+
+  const clampGoal = (k: (typeof GOAL_KEYS)[number], v: number) =>
+    isClassic ? Math.max(CLASSIC_GOAL_MIN, Math.min(goalMax(k), Math.round(v))) : Math.max(1, Math.round(v));
 
   const config = (): GameConfig | null => {
     const players = names
@@ -191,9 +204,9 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
                 className="hud-action-input"
                 type="number"
                 min={isClassic ? CLASSIC_GOAL_MIN : 1}
-                max={isClassic ? CLASSIC_GOAL_MAX : undefined}
+                max={isClassic ? goalMax(k) : undefined}
                 value={goals[k]}
-                onChange={(e) => setGoals({ ...goals, [k]: clampGoal(Number(e.target.value)) })}
+                onChange={(e) => setGoals({ ...goals, [k]: clampGoal(k, Number(e.target.value)) })}
               />
             </div>
           ))}

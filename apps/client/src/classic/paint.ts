@@ -26,6 +26,7 @@ import {
   type Sprite,
   type Surface,
 } from '@jones2/pixelart';
+import { FACE_W, paintFace } from './faces';
 import { BAR_COLUMN, CHAR_W, LINE_H, fitText, type PanelLayout, type PanelModel, type Rect, textWidth } from './layout';
 
 /** The 5x7 font has no lowercase and a short punctuation set. */
@@ -92,6 +93,10 @@ function drawRow(s: Surface, model: PanelModel, index: number, r: Rect, hovered:
     const h = fontSafe(row.hours);
     drawText(s, right - textWidth(h), y, h, enabled ? C.slateDark : ink, { spacing: 1 });
     right -= textWidth(h) + 6;
+  }
+  if (row.face) {
+    paintFace(s, right - FACE_W, y, row.face);
+    right -= FACE_W + 6;
   }
   if (row.note) {
     const n = fontSafe(row.note);

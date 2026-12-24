@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
-import { availableActions, bestPet, bestVehicle, getGraph, type Action, type ActionOption } from '@jones2/sim';
+import { availableActions, bestPet, bestVehicle, getGraph, placeFaces, type Action, type ActionOption } from '@jones2/sim';
 import type { NodeId } from '@jones2/town';
 import type { FigurePose, FigureStyle, PickResult, TownScene } from '../map/api';
 import { Clock } from '../hud/Clock';
@@ -61,6 +61,7 @@ function loadAmbient(): boolean {
 }
 import { goalsModel, statsModel } from './screens';
 import { hoursLeft, hoursOf, travelTooltip } from './tooltip';
+import { FaceIcon } from './FaceIcon';
 import { audio, cardLine, greetingLine, quoteGroupsFor, quoteLine, refusalGroupFor, sfxForEvent, type SfxKey } from '../audio';
 
 export interface ClassicScreenProps {
@@ -120,7 +121,7 @@ export function ClassicScreen({ store, scene, pickRef, hoverRef }: ClassicScreen
   };
   const [overlay, setOverlay] = useState<Overlay>('none');
   const [closedName, setClosedName] = useState('');
-  const [tip, setTip] = useState<{ x: number; y: number; text: string; canGo: boolean } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; text: string; canGo: boolean; faces?: TipFace[] } | null>(null);
   const [clockHover, setClockHover] = useState(false);
   const mouse = useRef({ x: 0, y: 0 });
   const screen = useScreen();
@@ -412,7 +413,7 @@ export function ClassicScreen({ store, scene, pickRef, hoverRef }: ClassicScreen
       if (hit.node === p.node) {
         scene.setRoute(null);
         setPreview(null);
-        setTip({ ...at, text: travelTooltip({ name, hours: 0, hoursLeft: 0, enabled: false, here: true }) });
+        setTip({ ...at, text: travelTooltip({ name, hours: 0, hoursLeft: 0, enabled: false, here: true }), faces: placeFaces(p, loc) });
         return { target: 'here', canGo: false };
       }
       const opt = travelOptions.find((o) => travelTo(o.action) === hit.node);
@@ -426,6 +427,8 @@ export function ClassicScreen({ store, scene, pickRef, hoverRef }: ClassicScreen
       setTip({
         ...at,
         canGo: opt.enabled,
+        // Life of Leisure: how fresh each kind of fun sold here is.
+        faces: placeFaces(p, loc),
         text: travelTooltip({
           name,
           hours: hoursOf(opt.minutes),
@@ -705,6 +708,7 @@ export function ClassicScreen({ store, scene, pickRef, hoverRef }: ClassicScreen
       {tip && !blocked && selected === null && (
         <div className="classic-tip" style={{ left: tip.x + 14, top: tip.y + 16 }}>
           {tip.text}
+          <TipFaces faces={tip.faces} />
         </div>
       )}
 
@@ -713,7 +717,10 @@ export function ClassicScreen({ store, scene, pickRef, hoverRef }: ClassicScreen
           // A finger's first tap: the tooltip pinned at the top of the map, with
           // GO for the second tap's job (the same building tapped again also goes).
           <div className="classic-tip is-pinned">
-            <span>{tip.text}</span>
+            <span>
+              {tip.text}
+              <TipFaces faces={tip.faces} />
+            </span>
             {tip.canGo && (
               <button type="button" className="classic-go" onClick={() => goRef.current(selected)}>
                 GO
@@ -782,5 +789,22 @@ export function ClassicScreen({ store, scene, pickRef, hoverRef }: ClassicScreen
         {store.error && <div className="hud-toast">{store.error}</div>}
       </div>
     </div>
+  );
+}
+
+type TipFace = ReturnType<typeof placeFaces>[number];
+
+/** The freshness smileys after a building's name in the map tooltip (Life of Leisure only). */
+function TipFaces({ faces }: { faces?: TipFace[] }) {
+  if (!faces?.length) return null;
+  return (
+    <span className="classic-tip-faces">
+      {faces.map((f) => (
+        <span key={f.kind} className="classic-tip-face">
+          <FaceIcon face={f.face} label={f.name} />
+          {faces.length > 1 ? f.name : null}
+        </span>
+      ))}
+    </span>
   );
 }

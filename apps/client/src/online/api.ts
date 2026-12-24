@@ -20,7 +20,13 @@ export function supa(): SupabaseClient {
 /** A failure a person can read, with what to do about it where there is something. */
 export class OnlineError extends Error {}
 
-function human(message: string): string {
+/** Shown when a host-only call is refused: the browser has forgotten its host sign-in, or never had it. */
+export const NOT_HOST =
+  'This browser is not signed in as the host. Browsers that clear their data on close forget it. ' +
+  'Open your host link again (double-click host.bat in the project folder) and it signs you back in.';
+
+export function human(message: string): string {
+  if (/permission denied for function host_|only the host can do that/i.test(message)) return NOT_HOST;
   if (/anonymous sign-ins are disabled|anonymous_provider_disabled/i.test(message)) return 'Online play is not switched on for this game server yet (anonymous sign-ins are off).';
   if (/fetch|network|Failed to fetch/i.test(message)) return 'Could not reach the game server. Check the connection and try again.';
   return message;

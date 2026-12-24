@@ -42,7 +42,7 @@ describe('clerk portraits', () => {
   const entries = Object.entries(PORTRAITS);
 
   it('has one portrait per classic location and per expansion building, and nothing else', () => {
-    expect(Object.keys(PORTRAITS).sort()).toEqual([...CLASSIC_LOCATION_IDS, 'auto', 'pet_store'].sort());
+    expect(Object.keys(PORTRAITS).sort()).toEqual([...CLASSIC_LOCATION_IDS, 'auto', 'pet_store', 'cinema', 'stadium', 'theme_park', 'park', 'lookout'].sort());
     expect([...PORTRAIT_KEYS].sort()).toEqual([...CLASSIC_LOCATION_IDS].sort());
   });
 

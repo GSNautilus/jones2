@@ -12,6 +12,7 @@ import {
   CLASSIC_ITEM_LIST,
   CLASSIC_JOB_LIST,
   CLASSIC_STOCK_LIST,
+  OUTING_LIST,
   RELAXATION,
   ZMART_SHELF,
   zmartShelfKey,
@@ -22,7 +23,9 @@ import { MINUTES, context, locationAt, type Spec } from './context';
 import { jobSpec } from './actions-job';
 import { shopSpec, zmartStocks } from './actions-shop';
 import { moneySpec } from './actions-money';
+import { leisureSpec } from './actions-leisure';
 import { cg, cp, jobOf } from './state';
+import { actionFace } from './variety';
 
 export { listedWage, locationAt, rentOfficeOpen } from './context';
 export type { Spec } from './context';
@@ -30,7 +33,7 @@ export type { Spec } from './context';
 /** Build the spec for one action here and now, or the reason it makes no sense. */
 export function spec(state: GameState, p: PlayerState, a: Action): Spec | string {
   const cx = context(state, p);
-  return jobSpec(cx, a) ?? shopSpec(cx, a) ?? moneySpec(cx, a) ?? 'Not available in the classic ruleset';
+  return jobSpec(cx, a) ?? shopSpec(cx, a) ?? moneySpec(cx, a) ?? leisureSpec(cx, a) ?? 'Not available in the classic ruleset';
 }
 
 // ---------------------------------------------------------------------------
@@ -58,6 +61,8 @@ export function describeAction(state: GameState, playerId: string, action: Actio
   if (reason) opt.reason = reason;
   if (s.group) opt.group = s.group;
   if (s.hidden?.()) opt.hidden = true;
+  const face = actionFace(p, action);
+  if (face) opt.face = face;
   return opt;
 }
 
@@ -117,6 +122,7 @@ export function availableActions(state: GameState, playerId: string): ActionOpti
   if (loc === 'auto' || loc === 'pet_store') {
     for (const item of EXPANSION_ITEM_LIST) if (item.store === loc) actions.push({ type: 'buyItem', itemId: item.id });
   }
+  for (const o of OUTING_LIST) if (o.location === loc) actions.push({ type: 'activity', activityId: o.id });
   if (loc === 'pawn') {
     // The pawn shop takes vehicles but not pets.
     for (const id of c.items) if (ALL_CLASSIC_ITEMS[id]?.category !== 'pet') actions.push({ type: 'pawnItem', itemId: id });

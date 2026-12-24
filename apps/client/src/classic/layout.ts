@@ -46,6 +46,8 @@ export interface PanelRow {
   hours?: string;
   /** Small parenthetical kept from the sim's label. */
   note?: string;
+  /** Life of Leisure: the freshness smiley, drawn left of the note. */
+  face?: 'smile' | 'meh' | 'frown';
   /** 0..1 draws a bar in place of the dotted leader (the goals screen). */
   bar?: number;
   /** A section heading: not selectable. */

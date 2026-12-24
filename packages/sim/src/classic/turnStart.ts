@@ -42,7 +42,7 @@ import {
 import { applyDelta } from '../helpers';
 import { chance, nextInt, pick } from '../rng';
 import type { Delta, GameState, PlayerState } from '../types';
-import { d, happy, spend } from './effects';
+import { d, happy, recoverVariety, spend } from './effects';
 import { priceOf } from './context';
 import { cg, cp, emptyWeekFlags, freshCapacity, itemBreakChance, itemPaidPrice, jobOf, liquidAssets, type WeekStartEvent } from './state';
 
@@ -366,6 +366,7 @@ export function openWeek(state: GameState, p: PlayerState): void {
   p.weekDone = false;
   p.log = [];
   p.applications = [];
+  recoverVariety(p);
   c.week = emptyWeekFlags();
   c.weekStart = [];
   stockZmart(state, p);

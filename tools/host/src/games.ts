@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { CLASSIC_DEFAULT_GOALS, type GameConfig } from '@jones2/sim';
 
 export const DEFAULT_SITE = 'https://gsnautilus.github.io/jones2/';
-export const MAX_PLAYERS = 4;
+export const MAX_PLAYERS = 5;
 export const MAPS = ['classic', 'riverton'] as const;
 
 /** `--key value` pairs; a bare `--flag` is "true". */

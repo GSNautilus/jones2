@@ -70,6 +70,8 @@ export interface WindowRow {
   hours: string;
   /** Small parenthetical note kept from the label. */
   note: string;
+  /** Life of Leisure: how much of its happiness the row would pay now. */
+  face?: ActionOption['face'];
   enabled: boolean;
   reason?: string;
 }
@@ -119,6 +121,7 @@ export function toRow(o: ActionOption): WindowRow {
     enabled: o.enabled,
   };
   if (o.reason) row.reason = o.reason;
+  if (o.face) row.face = o.face;
   return row;
 }
 
@@ -225,6 +228,7 @@ export function locationPanel(w: LocationWindowModel): PanelModel {
       hours: r.hours,
       note: r.note,
       enabled: r.enabled,
+      ...(r.face ? { face: r.face } : {}),
       ...(r.reason ? { reason: r.reason } : {}),
     })),
     buttons: w.buttons.map((b) => ({

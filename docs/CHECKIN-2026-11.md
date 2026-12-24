@@ -1,0 +1,65 @@
+# Check-in, November 2026
+
+Where Jones 2 stood when work picked up again after a break, and what has to happen before the
+family can play. Written from STATUS.md and the working tree; nothing had been changed yet.
+
+## What's live and what's only on this machine
+
+**Live** (site and server last published 2026-10-14):
+- The classic game on both maps (Riverton and the ring)
+- Online async play
+- The Wheels & Whiskers pack (vehicles and pets) and the pet rebalance
+- Phone and touch play
+- The music loops
+
+**Built but not committed or published.** About 48 changed files plus several new ones, all
+sitting uncommitted on `main`:
+- **Life of Leisure pack.** Happiness from fun wears out with repeat use and comes back with
+  rest. The happiness goal is 150, there are 5 new buildings, and progress (new jobs, raises,
+  degrees, loans) gives no happiness.
+- **5 players.** Needs a database migration (`20261103000000_five_players.sql`) that has not
+  been applied yet.
+- **Balance lab.** The headless tool that searches for the strongest strategies
+  (`C:\Users\Nautilus\Projects\Jones 2\apps\balance\LAB.md`).
+- **Online fix.** The waiting page no longer freezes when a hand-in answer is lost.
+
+On 2026-11-03 every test passed (1,242) and the client built. None of the new work has been
+playtested by a person.
+
+## Why the server is down
+
+Most likely the free Supabase plan paused the project after a week with no activity. Paused free
+projects can be restored from the dashboard for up to 90 days. The last activity was mid-October
+to early November, so it should still be restorable. The keep-alive meant to prevent this did not
+work, or was never set up.
+
+## Getting it running again
+
+1. **Restore the Supabase project** in the dashboard (the user does this).
+2. **Check and commit.** Run `npm test` again, then commit and push the pending work. Pushing to
+   `main` publishes the site through GitHub Pages.
+3. **Update the server.** Apply the 5-player migration (`npx supabase db push`) and redeploy the
+   turn function (`npm run deploy -w @jones2/server`). Online games need this to use Life of
+   Leisure, because the server runs the sim.
+4. **Host link.** Create `C:\Users\Nautilus\Projects\Jones 2\host-link.txt` once (see
+   `C:\Users\Nautilus\Projects\Jones 2\docs\SUPABASE.md`, section 5) so
+   `C:\Users\Nautilus\Projects\Jones 2\host.bat` works.
+5. **Test game.** Play a short game before the family does. Check Life of Leisure, 5 seats, and
+   the weekly replay with 5 players.
+6. **Keep-alive.** Fix it so the server stays awake between family games.
+
+## Loose ends from last time
+
+- The skateboard is barely faster than walking, and vehicle prices aren't tuned yet.
+- The career goal is met by about week 11 in nearly every game.
+- The weekly report can show raw IDs like "buy_fresh_food_4_weeks" and "own_pet".
+- The new clerks (Wheels & Whiskers and Life of Leisure) have no voice lines.
+- On the ring map, the destination halos are too wide and run together on the top row.
+- Not yet tried on a real phone. Things to watch: iOS audio unlock, Safari's `:has` and
+  `100dvh`.
+- `art/sheets/ui-classic.png` was not regenerated after the fifth token colour was added.
+
+## Next topic
+
+AI opponents to play against. DESIGN.md §5 currently has AI rivals **DEFERRED**, and
+`docs/PLAN.md` lists a Jones AI as needed for solo play.

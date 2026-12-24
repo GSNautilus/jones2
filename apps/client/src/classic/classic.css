@@ -359,3 +359,21 @@
   padding-top: 10px;
   border-top: 2px dashed var(--hud-panel-shade, #d8c9a0);
 }
+
+/* Life of Leisure: freshness smileys after the name in the map tooltip. */
+.classic-tip-faces {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.classic-tip-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+}
+.classic-face {
+  display: block;
+  image-rendering: pixelated;
+}

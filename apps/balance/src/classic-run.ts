@@ -6,7 +6,7 @@
 import {
   applyAction,
   classicGoalValues,
-  CLASSIC_DEFAULT_GOALS,
+  classicDefaultGoals,
   cp,
   createGame,
   resolveWeek,
@@ -109,7 +109,8 @@ function playGame(
 }
 
 export function runClassic(games: number, maxWeeks: number, townId = 'classic', expansions: string[] = []): void {
-  const goals = CLASSIC_DEFAULT_GOALS;
+  // Life of Leisure doubles happiness and its default goal is 150.
+  const goals = classicDefaultGoals(expansions);
   const strategies = classicStrategies(expansions);
   const names = Object.keys(strategies);
   const t0 = Date.now();

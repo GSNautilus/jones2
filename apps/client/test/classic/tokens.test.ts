@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { assignTokens, seatOf, tokenColor, tokenNumber, tokenSpriteKey } from '../../src/classic/tokens';
-import { CLOSED_LABEL, parseMarker, tokenLabel } from '../../src/map/figures';
+import { CLOSED_LABEL, parseMarker, tokenLabel, tokenOffset } from '../../src/map/figures';
 
 describe('token assignment', () => {
-  it('numbers seats 1..4 in turn order', () => {
-    const order = ['p0', 'p1', 'p2', 'p3'];
+  it('numbers seats 1..5 in turn order', () => {
+    const order = ['p0', 'p1', 'p2', 'p3', 'p4'];
     const t = assignTokens(order);
-    expect(order.map((id) => t[id]!.token)).toEqual([1, 2, 3, 4]);
-    expect(order.map((id) => t[id]!.seat)).toEqual([0, 1, 2, 3]);
+    expect(order.map((id) => t[id]!.token)).toEqual([1, 2, 3, 4, 5]);
+    expect(order.map((id) => t[id]!.seat)).toEqual([0, 1, 2, 3, 4]);
   });
 
   it('gives every seat its own colour', () => {
-    const colours = [0, 1, 2, 3].map(tokenColor);
-    expect(new Set(colours).size).toBe(4);
+    const colours = [0, 1, 2, 3, 4].map(tokenColor);
+    expect(new Set(colours).size).toBe(5);
     for (const c of colours) expect(c).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('wraps a fifth seat rather than breaking', () => {
-    expect(tokenNumber(4)).toBe(1);
-    expect(tokenNumber(-1)).toBe(4);
+  it('spreads five tokens at one door evenly round it', () => {
+    expect([1, 2, 3, 4, 5].map(tokenOffset)).toEqual([-40, -20, 0, 20, 40]);
+  });
+
+  it('wraps a sixth seat rather than breaking', () => {
+    expect(tokenNumber(5)).toBe(1);
+    expect(tokenNumber(-1)).toBe(5);
     expect(tokenSpriteKey(2)).toBe('token_3');
   });
 

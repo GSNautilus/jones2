@@ -36,6 +36,7 @@ import { applyDelta, clamp } from '../helpers';
 import { chance, nextFloat, pick } from '../rng';
 import type { Delta, GameState, PlayerState, ResolutionNote } from '../types';
 import * as K from './config';
+import { happinessScale } from './effects';
 import { cg, cp, jobOf, stockValue } from './state';
 
 export type Severity = (typeof CRASH_SEVERITIES)[number];
@@ -46,7 +47,7 @@ function d(stat: Delta['stat'], amount: number, note?: string): Delta {
 
 function happy(p: PlayerState, id: string, deltas: Delta[], amountOverride?: number): void {
   const entry = CLASSIC_HAPPINESS_MAP[id];
-  const raw = amountOverride ?? (typeof entry?.amount === 'number' ? entry.amount : 0);
+  const raw = (amountOverride ?? (typeof entry?.amount === 'number' ? entry.amount : 0)) * happinessScale(p);
   if (!raw) return;
   p.happiness = Math.round((p.happiness + raw) * 100) / 100;
   deltas.push(d('happiness', raw, entry?.label ?? id));

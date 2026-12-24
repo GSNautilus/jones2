@@ -46,7 +46,7 @@ describe('expansions: which buildings open', () => {
   });
 
   it('is offered on Riverton only, and refused elsewhere', () => {
-    expect(expansionsFor('riverton').map((x) => x.id)).toEqual(['wheels_whiskers']);
+    expect(expansionsFor('riverton').map((x) => x.id)).toEqual(['wheels_whiskers', 'life_of_leisure']);
     expect(expansionsFor('classic')).toEqual([]);
     expect(() => game({ townId: 'classic', ...WW })).toThrow(/Jones 2 map/);
     expect(() => game({ expansions: ['nope'] })).toThrow(/Unknown expansion/);

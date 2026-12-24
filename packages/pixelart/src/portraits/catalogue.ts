@@ -466,10 +466,96 @@ const SPECS: Record<string, PortraitSpec> = {
       put(t, bx - 3, by + 1, C.orange);
     },
   },
+
+  /** Cinema (Life of Leisure): the usher, in a pillbox cap and gold braid. */
+  cinema: {
+    bg: C.redDark,
+    tone: { face: C.skin, shade: C.skinShade },
+    jaw: 'narrow',
+    headW: 26,
+    eyeGap: 6,
+    hair: { style: 'short', color: C.hair, shade: C.ink },
+    hat: { style: 'flat', main: C.maroon, trim: C.gold },
+    brow: 'raised',
+    eyes: 'tired',
+    nose: 'small',
+    mouth: 'flat',
+    torso: { style: 'uniform', main: C.maroon, shade: C.ink, accent: C.gold },
+  },
+
+  /** Stadium (Life of Leisure): the peanut vendor, cap on backwards and voice gone. */
+  stadium: {
+    bg: C.grassDark,
+    tone: { face: C.trunk, shade: C.trunkDark },
+    jaw: 'square',
+    headW: 30,
+    eyeGap: 7,
+    hair: { style: 'crop', color: C.ink, shade: C.inkSoft },
+    hat: { style: 'peaked', main: C.blue, trim: C.white },
+    brow: 'thick',
+    eyes: 'wide',
+    nose: 'broad',
+    mouth: 'talk',
+    beard: 'stubble',
+    torso: { style: 'stripe', main: C.white, shade: C.stone, accent: C.blue },
+  },
+
+  /** Theme Park (Life of Leisure): the ride operator, paper hat and a grin that has seen things. */
+  theme_park: {
+    bg: C.sandDark,
+    tone: { face: C.skinShade, shade: C.trunk },
+    jaw: 'round',
+    headW: 27,
+    eyeGap: 6,
+    hair: { style: 'wild', color: C.orange, shade: C.orangeDark },
+    hat: { style: 'paper', main: C.yellow, trim: C.red },
+    brow: 'arched',
+    browColor: C.orangeDark,
+    eyes: 'bright',
+    nose: 'button',
+    mouth: 'grin',
+    torso: { style: 'tee', main: C.red, shade: C.redDark, accent: C.yellow },
+  },
+
+  /** Park (Life of Leisure): the park keeper, ranger hat and a bun. */
+  park: {
+    bg: C.leaf,
+    tone: { face: C.skin, shade: C.skinShade },
+    jaw: 'oval',
+    headW: 27,
+    eyeGap: 6,
+    hair: { style: 'bun', color: C.trunk, shade: C.trunkDark },
+    hat: { style: 'hard', main: C.olive, trim: C.oliveDark },
+    brow: 'flat',
+    browColor: C.trunkDark,
+    eyes: 'normal',
+    nose: 'small',
+    mouth: 'smile',
+    torso: { style: 'shirt', main: C.olive, shade: C.oliveDark, accent: C.cream, badge: C.gold },
+  },
+
+  /** Lookout (Life of Leisure): the old telescope keeper, who has seen the view a thousand times. */
+  lookout: {
+    bg: C.denimDark,
+    tone: { face: C.skin, shade: C.skinShade },
+    jaw: 'narrow',
+    headW: 28,
+    eyeGap: 7,
+    hair: { style: 'receding', color: C.white, shade: C.stone },
+    brow: 'thick',
+    browColor: C.white,
+    eyes: 'narrow',
+    nose: 'long',
+    mouth: 'smile',
+    beard: 'beard',
+    glasses: 'round',
+    frame: C.goldDark,
+    torso: { style: 'vest', main: C.woodDark, shade: C.ink, accent: C.cream },
+  },
 };
 
 /** Clerks for the buildings an expansion opens (sim content/classic/expansions.ts). */
-export const EXPANSION_PORTRAIT_KEYS = ['auto', 'pet_store'] as const;
+export const EXPANSION_PORTRAIT_KEYS = ['auto', 'pet_store', 'cinema', 'stadium', 'theme_park', 'park', 'lookout'] as const;
 
 /** The classic location ids, in the order the contact sheet lays them out. */
 export const PORTRAIT_KEYS = [

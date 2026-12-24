@@ -18,10 +18,10 @@ import { travelHourMultiplier } from '@jones2/town';
 
 export type Strategy = (state: GameState, pid: string, rng: () => number) => Action;
 
-const END: Action = { type: 'endWeek' };
-const HOUR = 60;
+export const END: Action = { type: 'endWeek' };
+export const HOUR = 60;
 
-function enabledAt(s: GameState, pid: string, node: string, action: Action): boolean {
+export function enabledAt(s: GameState, pid: string, node: string, action: Action): boolean {
   const p = s.players[pid]!;
   if (p.node === node) return describeAction(s, pid, action).enabled;
   const graph = getGraph(s.config.townId);
@@ -34,19 +34,19 @@ function enabledAt(s: GameState, pid: string, node: string, action: Action): boo
 }
 
 /** Travel to `node` if needed, else do the action. Null when it cannot be reached or afforded. */
-function doAt(s: GameState, pid: string, node: string, action: Action): Action | null {
+export function doAt(s: GameState, pid: string, node: string, action: Action): Action | null {
   if (!enabledAt(s, pid, node, action)) return null;
   return s.players[pid]!.node === node ? action : { type: 'travel', to: node };
 }
 
-function first(...cands: (Action | null)[]): Action {
+export function first(...cands: (Action | null)[]): Action {
   return cands.find((a) => a !== null) ?? END;
 }
 
 // --- building blocks -------------------------------------------------------
 
 /** Never start a week hungry: fresh food if there is a fridge, else a burger. */
-function eat(s: GameState, pid: string): Action | null {
+export function eat(s: GameState, pid: string): Action | null {
   const c = cp(s.players[pid]!);
   if (c.ateFastFood || c.freshFood > 0) return null;
   if (c.items.includes('fridge')) {
@@ -59,21 +59,21 @@ function eat(s: GameState, pid: string): Action | null {
   );
 }
 
-function rent(s: GameState, pid: string): Action | null {
+export function rent(s: GameState, pid: string): Action | null {
   const p = s.players[pid]!;
   const c = cp(p);
   if (c.rentDebt <= 0 && s.week < c.rentDueWeek) return null;
   return doAt(s, pid, 'rent_office', { type: 'payRent' });
 }
 
-function qualifies(s: GameState, p: PlayerState, job: (typeof classic.CLASSIC_JOB_LIST)[number]): boolean {
+export function qualifies(s: GameState, p: PlayerState, job: (typeof classic.CLASSIC_JOB_LIST)[number]): boolean {
   const c = cp(p);
   if (job.alwaysHired) return true;
   const dep = job.dependability === classic.DEPENDABILITY_TEN_IS_ZERO ? 0 : job.dependability;
   return c.experience >= job.experience && c.dependability >= dep && job.degrees.every((d) => c.degrees.includes(d));
 }
 
-function uniformPrice(s: GameState, tier: 'casual' | 'dress' | 'business'): number {
+export function uniformPrice(s: GameState, tier: 'casual' | 'dress' | 'business'): number {
   const option = classic.CLASSIC_CLOTHES.find((o) => o.tier === tier && o.store === 'qt_clothing')!;
   return Math.round(option.price * s.economy.priceIndex);
 }
@@ -101,7 +101,7 @@ function findJob(s: GameState, pid: string, employers?: string[]): Action | null
  * Keep a working wardrobe. Clothes are consumables: run the last week out with no cash and you
  * can never work again, so restock two weeks early and always keep something casual.
  */
-function uniform(s: GameState, pid: string): Action | null {
+export function uniform(s: GameState, pid: string): Action | null {
   const p = s.players[pid]!;
   const c = cp(p);
   const need = c.jobId ? classic.CLASSIC_JOBS[c.jobId]!.uniform : 'casual';
@@ -116,7 +116,7 @@ function uniform(s: GameState, pid: string): Action | null {
   );
 }
 
-function work(s: GameState, pid: string, maxSessions = 10): Action | null {
+export function work(s: GameState, pid: string, maxSessions = 10): Action | null {
   const p = s.players[pid]!;
   const c = cp(p);
   if (!c.jobId || c.week.workSessions >= maxSessions) return null;
@@ -125,7 +125,7 @@ function work(s: GameState, pid: string, maxSessions = 10): Action | null {
   return doAt(s, pid, job.employer, { type: 'work' });
 }
 
-function raise(s: GameState, pid: string): Action | null {
+export function raise(s: GameState, pid: string): Action | null {
   const c = cp(s.players[pid]!);
   if (!c.jobId) return null;
   if (listedWage(s, c.jobId) <= c.wage) return null;
@@ -269,10 +269,66 @@ export const petLover: Strategy = (s, pid) =>
     work(s, pid),
   );
 
+/**
+ * Life of Leisure: every repeatable happiness source the varied player will use, with its classic
+ * points (the sim doubles them). Groceries need a fridge, so they are left to the eat() block.
+ */
+const FUN: { node: string | 'home'; action: Action; points: number }[] = [
+  ...classic.OUTING_LIST.map((o) => ({ node: o.location as string, action: { type: 'activity', activityId: o.id } as Action, points: o.happiness })),
+  { node: 'home', action: { type: 'relax', minutes: 6 * HOUR }, points: 2 },
+  { node: 'monolith', action: { type: 'buyFood', foodId: 'shakes' }, points: 2 },
+  { node: 'blacks_market', action: { type: 'lottery' }, points: 2 },
+  { node: 'zmart', action: { type: 'buyItem', itemId: 'theatre_tickets' }, points: 2 },
+  { node: 'zmart', action: { type: 'buyItem', itemId: 'baseball_tickets' }, points: 2 },
+  { node: 'qt_clothing', action: { type: 'buyClothing', tier: 'business', store: 'qt_clothing' }, points: 2 },
+];
+
+const FACE_SHARE = { smile: 1, meh: 0.5, frown: 0 } as const;
+
+/**
+ * The most happiness per hour (travel included) among the kinds still worth something this turn,
+ * keeping `floor` cash back. A frown (worn out, or used this turn) is never chosen.
+ */
+function freshFun(s: GameState, pid: string, floor = 150): Action | null {
+  const p = s.players[pid]!;
+  let best: { score: number; action: Action } | null = null;
+  for (const fun of FUN) {
+    const node = fun.node === 'home' ? cp(p).housing : fun.node;
+    const here = describeAction(s, pid, fun.action);
+    const share = here.face ? FACE_SHARE[here.face] : 0;
+    if (!share) continue;
+    const travel = p.node === node ? 0 : describeAction(s, pid, { type: 'travel', to: node }).minutes;
+    if (!enabledAt(s, pid, node, fun.action)) continue;
+    const cost = describeAction({ ...s, players: { ...s.players, [pid]: { ...p, node } } }, pid, fun.action).cost;
+    if (p.cash - cost < floor) continue;
+    const score = (fun.points * share) / ((travel + here.minutes) / HOUR + 1);
+    if (!best || score > best.score) best = { score, action: p.node === node ? fun.action : { type: 'travel', to: node } };
+  }
+  return best?.action ?? null;
+}
+
+/** Varied (Life of Leisure): works, then spends its hours on whichever kind of fun is freshest. */
+export const varied: Strategy = (s, pid) =>
+  first(
+    eat(s, pid),
+    rent(s, pid),
+    uniform(s, pid),
+    findJob(s, pid),
+    raise(s, pid),
+    work(s, pid, 5),
+    freshFun(s, pid),
+    s.players[pid]!.cash > 1500 ? buyHappiness(s, pid, 1500) : null,
+    work(s, pid),
+  );
+
 export const CLASSIC_STRATEGIES: Record<string, Strategy> = { grinder, student, shopper, random };
 
-/** The line-up for a game: with Wheels & Whiskers the pet lover takes the random player's seat. */
+/**
+ * The line-up for a game: with Wheels & Whiskers the pet lover takes the random player's seat;
+ * with Life of Leisure the varied player does (both packs: the pet lover sits out).
+ */
 export function classicStrategies(expansions: readonly string[]): Record<string, Strategy> {
+  if (expansions.includes('life_of_leisure')) return { grinder, student, shopper, varied };
   if (!expansions.includes('wheels_whiskers')) return CLASSIC_STRATEGIES;
   return { grinder, student, shopper, petLover };
 }

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { configExpansions, expansionChoices, expansionSummary, toggleExpansion } from '../../src/game/expansions';
 
 describe('the new game screen expansion picker', () => {
-  it('offers Wheels & Whiskers on the Jones 2 map only', () => {
-    expect(expansionChoices('riverton').map((x) => x.name)).toEqual(['Wheels & Whiskers']);
+  it('offers the packs on the Jones 2 map only', () => {
+    expect(expansionChoices('riverton').map((x) => x.name)).toEqual(['Wheels & Whiskers', 'Life of Leisure']);
     expect(expansionChoices('classic')).toEqual([]);
   });
 

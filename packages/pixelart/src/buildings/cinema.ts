@@ -32,7 +32,7 @@ export function cinema(params?: Params): Sprite {
   box(t, f.x - 2, marqY, f.w + 4, marqH, -1, C.ink);
   // the programme, in black on the white board
   drawTextCentred(t, f.x, marqY + 3, f.w, now, C.ink, { spacing: 1 });
-  drawTextCentred(t, f.x, marqY + 11, f.w, 'ALL SEATS $2', C.maroon, { spacing: 0 });
+  drawTextCentred(t, f.x, marqY + 11, f.w, 'MATINEE $15', C.maroon, { spacing: 0 });
   // running bulbs top and bottom
   bulbRun(t, f.x - 2, marqY - 2, f.w + 4, 4);
   bulbRun(t, f.x - 2, marqY + marqH, f.w + 4, 4);

@@ -5,10 +5,15 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/run.ts",
+    "lab": "tsx src/lab/lab.ts",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@jones2/sim": "*",
     "@jones2/town": "*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
