@@ -5,7 +5,7 @@
  */
 import type { PlanScore, World } from './evaluate';
 import type { Pool } from './pool';
-import { GENES, fitPlan, planKey, type Plan } from './plan';
+import { GENES, fitPlan, planKey, type Plan } from '@jones2/bots';
 
 export interface SweepRow {
   base: string;

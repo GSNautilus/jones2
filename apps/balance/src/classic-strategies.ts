@@ -14,34 +14,9 @@ import {
   type GameState,
   type PlayerState,
 } from '@jones2/sim';
-import { travelHourMultiplier } from '@jones2/town';
+import { END, HOUR, doAt, enabledAt, first, qualifies, type Strategy } from '@jones2/bots';
 
-export type Strategy = (state: GameState, pid: string, rng: () => number) => Action;
-
-export const END: Action = { type: 'endWeek' };
-export const HOUR = 60;
-
-export function enabledAt(s: GameState, pid: string, node: string, action: Action): boolean {
-  const p = s.players[pid]!;
-  if (p.node === node) return describeAction(s, pid, action).enabled;
-  const graph = getGraph(s.config.townId);
-  const route = graph.bestRoute(p.node, node, ['walk']);
-  if (!route) return false;
-  const minutesLeft = p.minutesLeft - classic.travelHours(route.minutes, travelHourMultiplier(graph.town)) * HOUR;
-  if (minutesLeft < 0) return false;
-  const hypothetical: GameState = { ...s, players: { ...s.players, [pid]: { ...p, node, minutesLeft } } };
-  return describeAction(hypothetical, pid, action).enabled;
-}
-
-/** Travel to `node` if needed, else do the action. Null when it cannot be reached or afforded. */
-export function doAt(s: GameState, pid: string, node: string, action: Action): Action | null {
-  if (!enabledAt(s, pid, node, action)) return null;
-  return s.players[pid]!.node === node ? action : { type: 'travel', to: node };
-}
-
-export function first(...cands: (Action | null)[]): Action {
-  return cands.find((a) => a !== null) ?? END;
-}
+export { END, HOUR, doAt, enabledAt, first, qualifies, type Strategy };
 
 // --- building blocks -------------------------------------------------------
 
@@ -64,13 +39,6 @@ export function rent(s: GameState, pid: string): Action | null {
   const c = cp(p);
   if (c.rentDebt <= 0 && s.week < c.rentDueWeek) return null;
   return doAt(s, pid, 'rent_office', { type: 'payRent' });
-}
-
-export function qualifies(s: GameState, p: PlayerState, job: (typeof classic.CLASSIC_JOB_LIST)[number]): boolean {
-  const c = cp(p);
-  if (job.alwaysHired) return true;
-  const dep = job.dependability === classic.DEPENDABILITY_TEN_IS_ZERO ? 0 : job.dependability;
-  return c.experience >= job.experience && c.dependability >= dep && job.degrees.every((d) => c.degrees.includes(d));
 }
 
 export function uniformPrice(s: GameState, tier: 'casual' | 'dress' | 'business'): number {

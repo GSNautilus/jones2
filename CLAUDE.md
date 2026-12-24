@@ -10,6 +10,7 @@ A modernized *Jones in the Fast Lane*. Family online play, async weeks, browser 
 ## Layout (npm workspaces)
 - `packages/sim` — deterministic game core. Pure TypeScript, no I/O, no DOM, no clock. `applyAction(state, playerId, action)` and `resolveWeek(state)`. All content (locations, jobs, items, degrees, food, news, achievements) lives in `packages/sim/src/content/` as typed data tables. Balance changes edit data, not logic.
 - `packages/town` — town graph schema, the town JSON, and path/travel utilities. The sim depends on it.
+- `packages/bots` — scripted players: the computer opponents (`rivals.ts`) and the plans the balance lab searches. Shared by the client and `apps/balance`, so a change to a plan or to `bot.ts` changes both.
 - `apps/balance` — headless runner that plays many games with scripted strategies to find dominant strategies.
 - `apps/debug-client` — plain HTML/React hot-seat client for playtesting. Deliberately ugly.
 - `apps/client` — the real client (pixel map + React UI); online play in `src/online/`, published to GitHub Pages by `.github/workflows/pages.yml`.

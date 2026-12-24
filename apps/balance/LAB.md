@@ -27,7 +27,7 @@ A **plan** decides everything else:
 - stocks;
 - two exploit probes: hopping jobs every week, and pawning an appliance to buy it again.
 
-`src/lab/plan.ts` lists every gene and its values. The archetypes are grinder, student, shopper, engineer, careerist and varied.
+`C:\Users\Nautilus\Projects\Jones 2\packages\bots\src\plan.ts` lists every gene and its values (the players live in `packages\bots`, which the game client shares for its computer opponents: a change there changes both). The archetypes are grinder, student, shopper, engineer, careerist and varied.
 
 Each game plays like an online game. Every seat plays its week alone from the week-start snapshot, then the server's own merge and resolve run. Every game counts refused moves and weeks started hungry or owing rent; both should be 0, and the reports print them.
 

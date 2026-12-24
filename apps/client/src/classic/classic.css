@@ -377,3 +377,10 @@
   display: block;
   image-rendering: pixelated;
 }
+
+/* Who plays the seat: a person or a computer opponent. */
+.setup-player input.hud-action-input,
+.setup-player select.hud-action-input {
+  flex: 1 1 0;
+  min-width: 0;
+}

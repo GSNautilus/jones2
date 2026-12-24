@@ -5,7 +5,7 @@
  */
 import type { PlanScore, World } from './evaluate';
 import type { Pool } from './pool';
-import { ARCHETYPES, BASE_PLAN, GENE_NAMES, cross, fitPlan, mulberry, mutate, planKey, randomPlan, type Plan } from './plan';
+import { ARCHETYPES, BASE_PLAN, GENE_NAMES, cross, fitPlan, mulberry, mutate, planKey, randomPlan, type Plan } from '@jones2/bots';
 
 export interface SearchOptions {
   randomPlans: number;

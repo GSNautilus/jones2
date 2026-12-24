@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 import type { GameResult, GameSpec } from './game';
 import type { PlanScore, World } from './evaluate';
-import type { Plan } from './plan';
+import type { Plan } from '@jones2/bots';
 import type { Tuning } from './tuning';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

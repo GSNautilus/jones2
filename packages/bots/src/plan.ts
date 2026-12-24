@@ -1,5 +1,5 @@
 /**
- * A plan: the choices a lab player makes, as plain data. Every lab player follows the core rules
+ * A plan: the choices a scripted player makes, as plain data. Every one follows the core rules
  * (eat, pay rent, keep clothes for the job, hold a job, pay a loan before it defaults); the plan
  * decides everything else. The search varies plans; a sweep varies one gene of a plan.
  */

@@ -16,8 +16,8 @@ import {
   type GameState,
   type GoalTargets,
 } from '@jones2/sim';
-import { planBot } from './bot';
-import { fitPlan, planLabel, type Plan } from './plan';
+import { planBot } from '@jones2/bots';
+import { fitPlan, planLabel, type Plan } from '@jones2/bots';
 
 export const GOAL_KEYS = ['money', 'happiness', 'education', 'career'] as const;
 export type GoalKey = (typeof GOAL_KEYS)[number];

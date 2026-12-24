@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@jones2/bots": "*",
     "@jones2/sim": "*",
     "@jones2/town": "*"
   },

@@ -41,11 +41,11 @@ Status tags: **DECIDED** · **DISCUSSING** · **DEFERRED** · **REJECTED**
 1. **Classic race** — first player to reach all four goal targets wins.
 2. **Fixed length** — play N weeks; scored at the end.
 
-Solo / scenario mode: **DEFERRED** (not needed for the family use case yet).
+Solo play against computer opponents: built (§5). Scenario mode: **DEFERRED**.
 
 ## 5. Players and AI  **DECIDED**
 
-- Human players only in the first implementations. AI rivals are **DEFERRED**; not a priority.
+- Computer opponents play in games on one screen, in any number of seats (decision log 2026-12-24). Online games are people only for now.
 - Online multiplayer is key. Local/hot-seat is acceptable for early builds, but the design must assume remote players who may take their turns hours or days apart.
 
 ## 6. Systems
@@ -187,6 +187,7 @@ Core design is considered complete as of round 3; items below are detail work to
 - Goal target selection at setup
 
 ## 9. Decision log
+- 2026-12-24 — **Computer opponents** (replaces "AI rivals deferred" in §5): DECIDED they are rule bots, not LLM players; for games on one screen only for now (online stays people only); any number of seats. Built on the balance lab's players, moved to `packages/bots` so the lab and the game share them. Six named rivals, two at each strength: Penny and Walt (easy), Nora and Gus (medium), Vera and Max (hard); each sits at a table once. Strength was set by how soon a rival wins alone, and a rival must hold its level on both maps and with any packs. A computer plays its whole week at once when its turn comes, by the same rules as a person and with no extra money, time or information; its week shows in the recap.
 - 2026-11-03 — **Five players**: DECIDED a game seats one to five, local or online, on either map and with any packs. The fifth seat is purple (`PLAYER_SHIRTS[4]`, token 5); tokens at one door spread round its centre (seat 3 in the middle). The rules are unchanged: the economy's event chance already scales with the seat count, and balance-lab games with five seats run about as long as with four (W&W 21.7 weeks against 22.1) with no seat advantage. Online needs the `…1103000000_five_players.sql` migration.
 - 2026-10-14 — **Life of Leisure: no happiness from progress** (amends the two Life of Leisure entries below): DECIDED that with the pack on, **a new job, a raise, a degree and a bank loan give no happiness**; refusals still cost it (raises added the same day, after the first re-run showed them as the largest remaining source). The balance lab showed these paid about 80% of the happiness goal as a side effect of studying and working, so players had no reason to seek or vary leisure, which defeats the pack. DECIDED pack changes stay in the packs: the **base game's numbers are settled** and unchanged. Measured afterwards (balance lab, Riverton): best play wins at about 28 weeks with the pack (was 23) and about 27 with both packs. Happiness now comes from many sources (outings, groceries, lottery, suits, pets), none over 13%. The varied player wins 73% of 2-player games (was 44%). Studious and career-minded players reach the happiness goal last (engineer about week 48, student 44). Game length is fine as it is. DEFERRED map tooling (testing building positions and roads in the lab).
 - 2026-10-14 — **Balance lab** (tooling; replaces the scripted runner as the balance tool): DECIDED balance is tested with bots, not AI agents. Every bot follows the core rules a real player must (eat, pay rent and save toward it, pay a loan before default, keep clothes for the job, hold a job). A **plan** of choices drives everything else: degrees, study timing, work hours, job choice, raises, food, housing, happiness sources, vehicle and when, pet, stocks, and exploit probes (job hopping, pawn-and-rebuy). A search tries about a thousand plans over many seeds to find the best way to win and how long it takes, and reports what each choice is worth. Sweeps answer single questions ("does the sports car help, and bought when?"). Real 2- and 4-player games go through the online merge with seats drawn at random. A tuning file changes content numbers so win rates can be compared with the game as it is. Tool: `apps/balance/src/lab`, guide `apps/balance/LAB.md`, first findings in STATUS.md.

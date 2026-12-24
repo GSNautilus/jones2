@@ -16,6 +16,7 @@ import {
   type PlayerId,
   type WeekReport,
 } from '@jones2/sim';
+import { playRivals } from '@jones2/bots';
 import type { NodeId } from '@jones2/town';
 
 const STORAGE = 'jones2-client-state';
@@ -129,8 +130,9 @@ export function useGameStore(): GameStore {
 
   const start = useCallback((config: GameConfig) => {
     const s = createGame(config);
-    setStateRaw(s);
+    // Where everyone starts the week, before any computer seat moves.
     setWeekStarts(captureStarts(s));
+    setStateRaw(playRivals(s));
     setLastReport(null);
     setCurrentPid(null);
     setError(null);
@@ -145,7 +147,8 @@ export function useGameStore(): GameStore {
         return;
       }
       setError(null);
-      setStateRaw(r.state);
+      // The week ended: computer seats up to the next person play theirs at once.
+      setStateRaw(r.state.players[currentPid]!.weekDone ? playRivals(r.state) : r.state);
     },
     [state, currentPid],
   );
@@ -155,7 +158,7 @@ export function useGameStore(): GameStore {
     if (!allPlayersDone(state)) return;
     const r = resolveWeek(state);
     setLastReport(r.report);
-    setStateRaw(r.state);
+    setStateRaw(playRivals(r.state));
     setCurrentPid(null);
     setError(null);
     if (r.state.phase === 'playing') setWeekStarts(captureStarts(r.state));

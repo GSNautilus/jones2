@@ -128,8 +128,10 @@ the game. Nobody sees what the others did until then.
 
 ## Free plan notes
 
-- A project with no activity for a week is **paused**. Restore it from the dashboard. A
-  scheduled keep-alive comes with the deploy (Milestone 3, step 5).
+- A project with low activity over a week is **paused**; Supabase's docs ask for a few database
+  requests a day. Restore it from the dashboard (**Resume**), up to a year after the pause. The
+  scheduled keep-alive (`.github/workflows/keepalive.yml`) pings four times a day. GitHub turns
+  it off after 60 days without a commit: re-enable it from the repo's Actions tab.
 - Limits that matter: 1 GB storage (we use ~20 MB), 5 GB egress a month (each device downloads the
   audio once, then keeps it in the browser), 500 MB database.
 

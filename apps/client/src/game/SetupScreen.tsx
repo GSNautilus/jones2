@@ -4,9 +4,10 @@ import { audio } from '../audio';
 import { useState } from 'react';
 import { CLASSIC_DEFAULT_GOALS, DEFAULT_GOALS, classicHappinessGoalMax, type GameConfig, type GoalTargets, type Ruleset } from '@jones2/sim';
 import { Frame, FrameButton } from '../hud/Frame';
-import { MAX_PLAYERS, tokenColor, tokenNumber } from '../classic/tokens';
+import { tokenColor, tokenNumber } from '../classic/tokens';
 import type { GameStore } from './store';
 import { ExpansionsWindow } from './ExpansionsWindow';
+import { LEVELS, firstSeats, peopleOnly, rivalChoices, seatPlayers, setRival } from './seats';
 import { configExpansions, expansionChoices, expansionSummary, retargetGoals } from './expansions';
 
 const GOAL_KEYS = ['money', 'happiness', 'education', 'career'] as const;
@@ -49,7 +50,7 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
   const [expansions, setExpansions] = useState<string[]>([]);
   const [picking, setPicking] = useState(false);
   const canExpand = expansionChoices(townId).length > 0;
-  const [names, setNames] = useState(() => Array.from({ length: MAX_PLAYERS }, (_, i) => ['Ann', 'Bob'][i] ?? ''));
+  const [seats, setSeats] = useState(firstSeats);
   const [mode, setMode] = useState<'classic' | 'fixed'>('classic');
   const [weeks, setWeeks] = useState(30);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6));
@@ -77,10 +78,7 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
     isClassic ? Math.max(CLASSIC_GOAL_MIN, Math.min(goalMax(k), Math.round(v))) : Math.max(1, Math.round(v));
 
   const config = (): GameConfig | null => {
-    const players = names
-      .map((n, i) => ({ id: `p${i}`, name: n.trim() }))
-      .filter((p) => p.name !== '')
-      .slice(0, MAX_PLAYERS);
+    const players = seatPlayers(seats);
     if (players.length === 0) return null;
     const chosen = configExpansions(townId, expansions);
     return {
@@ -125,6 +123,8 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
               onChange={(e) => {
                 const w = e.target.value as 'here' | 'online';
                 setWhere(w);
+                // The server does not play computer seats.
+                if (w === 'online') setSeats(peopleOnly);
               }}
             >
               <option value="here">On this screen — everyone takes turns here</option>
@@ -162,7 +162,7 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
 
         <label>Players</label>
         <div className="setup-players">
-          {names.map((n, i) => (
+          {seats.map((seat, i) => (
             <div key={i} className="setup-player">
               <span className="setup-token" style={{ background: tokenColor(i) }}>
                 {tokenNumber(i)}
@@ -170,9 +170,29 @@ export function SetupScreen({ store, online }: { store: GameStore; online?: Onli
               <input
                 className="hud-action-input"
                 placeholder={i < 2 ? 'name' : 'empty seat'}
-                value={n}
-                onChange={(e) => setNames(names.map((v, j) => (j === i ? e.target.value : v)))}
+                aria-label={`Player ${i + 1} name`}
+                value={seat.name}
+                onChange={(e) => setSeats(seats.map((s, j) => (j === i ? { ...s, name: e.target.value } : s)))}
               />
+              {!isOnline && (
+                <select
+                  className="hud-action-input"
+                  aria-label={`Who plays seat ${i + 1}`}
+                  value={seat.rival}
+                  onChange={(e) => setSeats(setRival(seats, i, e.target.value))}
+                >
+                  <option value="">Person</option>
+                  {LEVELS.map(({ level, label }) => (
+                    <optgroup key={level} label={label}>
+                      {rivalChoices(seats, i, level).map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {`${r.name} (${level}): ${r.style}`}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              )}
             </div>
           ))}
         </div>

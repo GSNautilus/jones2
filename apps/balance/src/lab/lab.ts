@@ -21,7 +21,7 @@ import { classicDefaultGoals, type GoalTargets } from '@jones2/sim';
 import type { PlanScore, World } from './evaluate';
 import { playGame } from './game';
 import { match } from './match';
-import { ARCHETYPES, BASE_PLAN, GENE_NAMES, fitPlan, planLabel, type Plan } from './plan';
+import { ARCHETYPES, BASE_PLAN, GENE_NAMES, fitPlan, planLabel, type Plan } from '@jones2/bots';
 import { Pool } from './pool';
 import { search } from './search';
 import { sweep } from './sweep';

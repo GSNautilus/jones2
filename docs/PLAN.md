@@ -234,7 +234,7 @@ non-classic locations.
 - **Simultaneous weeks** instead of sequential turns (DESIGN §6.11). "Start of turn" events
   happen at the start of each player's week; economy events fire at week resolution for everyone.
 - **No hidden stats:** Dependability, Experience and Relaxation are shown.
-- **No Jones AI** for now (DESIGN §5).
+- ~~**No Jones AI** for now.~~ Computer opponents exist since 2026-12-24 (DESIGN §5).
 - The new map and travel time.
 
 **Decided 2026-09-16**
@@ -284,7 +284,6 @@ Steps 2 and 4 and 6 can run together; 3 needs 2; 5 needs 3's action surface (or 
 against the current `availableActions` shape, which will not change).
 
 ## 6. Open questions parked for later
-- Jones AI opponent (needed for solo play).
 - Shoreline tiles for the river; the two empty plaza squares; camera clamp at the town edge.
 - Editor: curve-point handles; streets-first editing.
 - Server / async multiplayer (Milestone 3) once classic play feels right hot-seat.

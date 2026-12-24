@@ -1,0 +1,16 @@
+{
+  "name": "@jones2/bots",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@jones2/sim": "*",
+    "@jones2/town": "*"
+  }
+}

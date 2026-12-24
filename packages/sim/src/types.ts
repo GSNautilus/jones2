@@ -47,6 +47,8 @@ export interface GoalTargets {
 export interface PlayerSetup {
   id: PlayerId;
   name: string;
+  /** The computer opponent playing this seat (an id from @jones2/bots). Absent = a person. The sim ignores it. */
+  rival?: string;
 }
 
 export interface GameConfig {

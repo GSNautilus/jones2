@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { classic, classicDefaultGoals } from '@jones2/sim';
 import { summarise } from '../src/lab/evaluate';
 import { playGame, type GameSpec } from '../src/lab/game';
-import { ARCHETYPES, BASE_PLAN, GENES, GENE_NAMES, fitPlan, mulberry, mutate, planKey, planLabel, randomPlan } from '../src/lab/plan';
+import { ARCHETYPES, BASE_PLAN, GENES, GENE_NAMES, fitPlan, mulberry, mutate, planKey, planLabel, randomPlan } from '@jones2/bots';
 import { geneEffects } from '../src/lab/search';
 import { applyTuning } from '../src/lab/tuning';
 

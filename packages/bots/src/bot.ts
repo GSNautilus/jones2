@@ -1,5 +1,5 @@
 /**
- * The lab player: one action at a time from a plan. The core rules come first and never change:
+ * The scripted player (computer opponents and the balance lab): one action at a time from a plan. The core rules come first and never change:
  * eat (fresh food only with a fridge), pay rent and save toward it through the month, pay a loan
  * before it defaults, keep clothes good enough for the job, hold a job, and never spend the
  * rent-and-food reserve. The plan decides the rest. The player is goal-aware: it stops
@@ -15,7 +15,7 @@ import {
   type GameState,
   type PlayerState,
 } from '@jones2/sim';
-import { END, HOUR, doAt, enabledAt, first, qualifies, type Strategy } from '../classic-strategies';
+import { END, HOUR, doAt, enabledAt, first, qualifies, type Strategy } from './helpers';
 import { DEGREE_PATHS, type FunSource, type Plan } from './plan';
 
 type Job = (typeof classic.CLASSIC_JOB_LIST)[number];

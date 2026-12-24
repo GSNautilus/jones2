@@ -1,7 +1,7 @@
 /** Scoring a plan over many seeds, and summarising many games. */
 import type { GoalTargets } from '@jones2/sim';
 import { GOAL_KEYS, playGame, type GameResult } from './game';
-import { planLabel, type Plan } from './plan';
+import { planLabel, type Plan } from '@jones2/bots';
 
 export interface World {
   townId: string;

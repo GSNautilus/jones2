@@ -4,6 +4,10 @@
 - `store.ts` — `useGameStore()`: state, persistence (`jones2-client-state`),
   `weekStarts`, per-player `playerColors` (fixed 6-colour `PLAYER_COLORS`,
   indexed by `playerOrder`).
+- `seats.ts` — the new game screen's seats (person, computer or empty), pure. A
+  computer seat is `PlayerSetup.rival`; the store calls `playRivals`
+  (`@jones2/bots`) after `start`, after a week is ended and after `resolve`, so
+  the state is always waiting on a person or on the resolve step.
 - `format.tsx` — `hm`, `money`, `<Deltas>` shared by the screens.
 - `GameRoot.tsx` — the mode switch *and* the stage: it mounts the map once
   (`.stage-map`) and keeps it mounted across play → resolve → replay → play, so

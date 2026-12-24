@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@jones2/pixelart": "*",
+    "@jones2/bots": "*",
     "@jones2/sim": "*",
     "@jones2/town": "*",
     "@supabase/supabase-js": "^2.117.2",

@@ -1,12 +1,13 @@
-# A free Supabase project with no activity for a week is paused. Touch the
-# database every three days so a quiet spell between games does not stop it.
+# Supabase pauses a free project with low activity over a week; its docs ask for
+# a few database requests every day. One ping every three days was too few: the
+# project was paused in early November 2026. So: a few pings, four times a day.
 # Note: GitHub turns scheduled workflows off in a repository with no commits
 # for 60 days (it emails first); re-enable it from the Actions tab.
 name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 jobs:
@@ -19,5 +20,8 @@ jobs:
           SUPABASE_URL: https://adqanptxzjlxoiwhvvvk.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_18EYuISjhr_S2X06LDyRiA_0JIpi13q
         run: |
-          curl --fail --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" -d '{}'
+          for i in 1 2 3; do
+            curl --fail --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" -d '{}'
+            sleep 20
+          done

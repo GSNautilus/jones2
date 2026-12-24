@@ -28,10 +28,10 @@ playtested by a person.
 
 ## Why the server is down
 
-Most likely the free Supabase plan paused the project after a week with no activity. Paused free
-projects can be restored from the dashboard for up to 90 days. The last activity was mid-October
-to early November, so it should still be restorable. The keep-alive meant to prevent this did not
-work, or was never set up.
+The free Supabase plan paused the project between 2026-11-01 and 2026-11-04 (checked 2026-12-24
+from the keep-alive's run history). The keep-alive ran, but one ping every three days is too few:
+Supabase's docs ask for a few requests a day. Its docs also give a year to restore a paused
+project from the dashboard.
 
 ## Getting it running again
 
@@ -46,7 +46,8 @@ work, or was never set up.
    `C:\Users\Nautilus\Projects\Jones 2\host.bat` works.
 5. **Test game.** Play a short game before the family does. Check Life of Leisure, 5 seats, and
    the weekly replay with 5 players.
-6. **Keep-alive.** Fix it so the server stays awake between family games.
+6. **Keep-alive.** Fixed 2026-12-24 (four times a day). GitHub has turned the schedule off after
+   60 quiet days, so it must be re-enabled once the server is back.
 
 ## Loose ends from last time
 
@@ -61,5 +62,5 @@ work, or was never set up.
 
 ## Next topic
 
-AI opponents to play against. DESIGN.md §5 currently has AI rivals **DEFERRED**, and
-`docs/PLAN.md` lists a Jones AI as needed for solo play.
+AI opponents to play against: decided and built 2026-12-24 for games on one screen (STATUS.md,
+"Computer opponents").

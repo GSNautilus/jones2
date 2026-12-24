@@ -5,7 +5,7 @@
 import type { GameResult, GameSpec } from './game';
 import type { World } from './evaluate';
 import type { Pool } from './pool';
-import { mulberry, type Plan } from './plan';
+import { mulberry, type Plan } from '@jones2/bots';
 
 export interface MatchPlanRow {
   name: string;

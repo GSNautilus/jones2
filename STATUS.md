@@ -239,7 +239,7 @@ parked as good enough for now. Remaining, in order:
    built (section below). Next pack: **Life of Leisure** (variety rule: happiness sources wear
    out and recover; DESIGN log 2026-10-14), rules decided (default happiness goal 150 on a doubled scale), and what the five buildings
    offer is decided (DESIGN log 2026-10-14, "Life of Leisure buildings"). **Built 2026-10-14**
-   (section below); next: commit, publish, redeploy the server. Fit & Fed (health) is on hold.
+   (section below); committed 2026-12-24; next: publish, redeploy the server. Fit & Fed (health) is on hold.
 2. Additive sim tweaks the client wants: price/payout and kind on `ActionOption`, amounts for
    bank and stock actions, player portraits at setup.
 3. Polish: the classic ring's destination halos are too wide and run together on the top row.
@@ -327,7 +327,7 @@ Decision in the DESIGN.md log (2026-10-14, "Music loops").
 - Tests: `apps/client/test/audio/loops.test.ts` (5). Listening previews of both seams, rendered with ffmpeg, in the gitignored `assets/sierra/source/loop-preview/`.
 - The user listened and approved the loops (2026-10-14).
 
-## Expansions: Life of Leisure (BUILT 2026-10-14, not yet committed or published)
+## Expansions: Life of Leisure (BUILT 2026-10-14, committed 2026-12-24, not yet published)
 Decisions in the DESIGN.md log (2026-10-14, "Second expansion, Life of Leisure" and "Life of Leisure buildings"), with the same-day amendment: a step comes back per **two** whole weeks a kind is left alone, and a use restarts the count.
 - **Sim content** (`content/classic/leisure.ts`): `VARIETY` (2 steps, 1 lost per use, 2 weeks per step regained, ×2 scale), `LEISURE_HAPPINESS_GOAL` 150, 11 `HAPPINESS_KINDS` (fast food, groceries, shows, sports, films, thrills, outdoors, scenery, shopping, relaxing, gambling) with the buildings each is earned at, `HAPPINESS_KIND_OF` (happiness-table id → kind), the nine `OUTINGS`, `freshPayout`, `freshnessFace`. `expansions.ts`: the `life_of_leisure` pack, the five buildings with greetings, `hasVariety`. `ids.ts`: the new ids.
 - **Sim logic:** `effects.ts` `happy()` applies the rule. The pack is on when `ClassicPlayerState.variety` is present (set by `createClassicGame`). Every amount is doubled and capped at 200. A new job, a raise, a degree and a loan pay nothing (`LEISURE_NO_HAPPINESS`, decided after the balance lab; refusals still cost). A source with a kind pays once per turn per kind (`week.enjoyed`), by freshness (full / half / 0), and wears a step. `recoverVariety` (in `openWeek`) counts weeks of rest in `varietyRest`. `economy.ts` doubles its own happiness. `actions-leisure.ts`: the outings, using the `activity` action, with price indexed to the economy, hours charged like a shift, and Park also +3 Relaxation. `variety.ts`: `actionKind`, `actionFace`, `placeFaces`; `ActionOption.face` (smile / meh / frown: what the row would pay now, frown once its kind is used this turn). `classicDefaultGoals(expansions)` and `classicHappinessGoalMax(expansions)`.
@@ -347,7 +347,7 @@ Decisions in the DESIGN.md log (2026-10-14, "Second expansion, Life of Leisure" 
 - Measured under the two-week recovery rule.
 - **Needs a server redeploy** (`npm run deploy -w @jones2/server`) before an online game can use the pack, because submit-turn runs the sim. Local games work as soon as the site is published.
 
-## Balance lab (BUILT 2026-10-14, not yet committed)
+## Balance lab (BUILT 2026-10-14, committed 2026-12-24)
 Decision in the DESIGN.md log (2026-10-14, "Balance lab"). How to run it: `apps/balance/LAB.md`.
 - **Code** (`apps/balance/src/lab/`):
   - `plan.ts`: 16 genes, archetypes, random/mutate/cross.
@@ -383,8 +383,19 @@ Decision in the DESIGN.md log (2026-10-14, "Balance lab"). How to run it: `apps/
 ## Readiness review (2026-11-03)
 - Every workspace green (1,242 tests), typecheck clean, client builds. Live server bundle is from 2026-10-14 19:20 (the pet rebalance) and has no Life of Leisure code: online LoL needs commit, push and `npm run deploy -w @jones2/server`.
 - Lab matches, Riverton, 400 games each, every game won, no seat advantage. Mean length: W&W 22.1 (4p) / 21.7 (5p); LoL 30.2 / 28.1; both packs 28.7 / 26.9. Archetypes only, 5p (closer to people): W&W 23.8 weeks, engineer 72% / student 28%; both packs 36.8 weeks, varied 98%.
-- **5 players: BUILT 2026-11-03, not yet committed or published** (DESIGN log 2026-11-03). Purple `token_5` (`TOKEN_COLORS` has five); client `MAX_PLAYERS` 5 and five name slots on the new game screen; `tokenOffset` centred on seat 3; host tool `MAX_PLAYERS` 5; migration `20261103000000_five_players.sql` replaces `host_create_game` with a one-to-five check (grants kept). Tests updated (pixelart 518, client 395, server and host green), typecheck clean. Checked in headless Edge: five name slots, five tokens at the starting door on Riverton and the ring with no overlap, the goals window lists all five and scrolls. Not checked: the weekly replay with five, a phone. **Before an online five-player game:** apply the migration (`npx supabase db push`, `docs/SUPABASE.md`) and publish the site. `art/sheets/ui-classic.png` was not regenerated.
+- **5 players: BUILT 2026-11-03, committed 2026-12-24, not yet published** (DESIGN log 2026-11-03). Purple `token_5` (`TOKEN_COLORS` has five); client `MAX_PLAYERS` 5 and five name slots on the new game screen; `tokenOffset` centred on seat 3; host tool `MAX_PLAYERS` 5; migration `20261103000000_five_players.sql` replaces `host_create_game` with a one-to-five check (grants kept). Tests updated (pixelart 518, client 395, server and host green), typecheck clean. Checked in headless Edge: five name slots, five tokens at the starting door on Riverton and the ring with no overlap, the goals window lists all five and scrolls. Not checked: the weekly replay with five, a phone. **Before an online five-player game:** apply the migration (`npx supabase db push`, `docs/SUPABASE.md`) and publish the site. `art/sheets/ui-classic.png` was not regenerated.
 - `host-link.txt` does not exist yet: run host-link once before hosting with host.bat.
+
+## Computer opponents (BUILT 2026-12-24, not yet published)
+Decision in the DESIGN.md log (2026-12-24). Games on one screen only.
+- **`packages/bots`** (new workspace): `bot.ts` and `plan.ts` moved from the balance lab, `helpers.ts` from `classic-strategies.ts`; `rivals.ts` has the six rivals, `playRivalWeek` and `playRivals` (plays computer seats in turn order up to the next person). `PlayerSetup.rival` marks a computer seat; the sim ignores it.
+- **Client:** a Person/Computer list beside each name on the new game screen (`game/seats.ts`); `store.ts` plays the computers after start, end of week and resolve. Choosing Online clears computer seats.
+- **Strength**, weeks to win alone at default goals (30 seeds), ring / Riverton / Riverton with both packs: hard 20 / 23 / 27-28, medium 23 / 27-30 / 32-36, easy 33-37 / 50-52 / 44-55. In 900 two-player games between rivals, hard won 82-95%, medium 42-59%, easy 1-21%. No refused moves, hunger or missed rent.
+- **Tests:** bots 8, client 400 (+5); every workspace green (1,257), typecheck clean. Checked in headless Edge: one person against Vera, Penny and Gus on the ring, start to finish (Vera won in week 20), the recap and report, a reload mid-game, the new game screen at phone width.
+- **Not done:** computers in online games (the server would have to play them); a rival plays much the same way every game; no way to tell a computer from a person in the goals window. Nobody has played against them yet, so whether "easy" is easy for the family is untested.
+
+## Server pause (found 2026-12-24)
+Supabase paused the project between 2026-11-01 and 2026-11-04: one keep-alive ping every three days is too few. `keepalive.yml` now pings four times a day. GitHub has also turned the schedule off (60 days without a commit). To do, in order: Resume the project in the dashboard, `npx supabase db push` (five players), `npm run deploy -w @jones2/server`, push `main` (publishes the site), re-enable the keep-alive workflow and run it once.
 
 ## Milestone 4 — art pass (NOT STARTED)
 ## Milestone 5 — sound + polish (NOT STARTED)
